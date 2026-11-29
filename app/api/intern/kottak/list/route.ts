@@ -108,38 +108,14 @@ export async function GET(request: Request) {
 
     const prefix = relPath ? `${relPath}/` : "";
 
-    // Immediate subfolders straight from S3, so EMPTY folders (e.g. a work
-    // folder created before the scores arrive) still show up in the tree.
-    const dirPrefixes = new Set<string>();
-    let dirToken: string | undefined;
-    do {
-      const res = await client.send(
-        new ListObjectsV2Command({
-          Bucket: cfg.bucket,
-          Prefix: `${KOTTAK_ROOT}${prefix}`,
-          Delimiter: "/",
-          ContinuationToken: dirToken,
-          MaxKeys: 1000,
-        }),
-      );
-      for (const p of res.CommonPrefixes ?? []) {
-        if (!p.Prefix) continue;
-        const rel = p.Prefix.slice(KOTTAK_ROOT.length).replace(/\/$/, "");
-        if (rel) dirPrefixes.add(rel);
-      }
-      // MinIO zero-byte folder markers (`…/name/`) arrive as objects, not prefixes.
-      for (const obj of res.Contents ?? []) {
-        if (!obj.Key || !obj.Key.endsWith("/")) continue;
-        const rel = obj.Key.slice(KOTTAK_ROOT.length).replace(/\/$/, "");
-        if (rel) dirPrefixes.add(rel);
-      }
-      dirToken = res.IsTruncated ? res.NextContinuationToken : undefined;
-    } while (dirToken);
-
-    const folderPaths = new Set<string>([
-      ...Array.from(agg.keys()).filter((dir) => parentPath(dir) === relPath && dir !== ""),
-      ...Array.from(dirPrefixes).filter((dir) => parentPath(dir) === relPath),
-    ]);
+    // Only folders that actually hold files (anywhere in their subtree) are
+    // listed. The owner manages the tree himself and asked for the opposite of
+    // the old behaviour: "hide empty folders from users … only show them when
+    // anything's there". `agg` is built from real objects, so a folder that
+    // exists only as a prefix / zero-byte marker has no entry and drops out.
+    const folderPaths = new Set<string>(
+      Array.from(agg.keys()).filter((dir) => parentPath(dir) === relPath && dir !== ""),
+    );
 
     const exp = dayScopedExpiry();
 
