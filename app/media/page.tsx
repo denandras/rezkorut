@@ -26,20 +26,24 @@ export type MediaItem = {
   id: string;
   viewUrl: string;
   downloadUrl: string;
-  /** Filename offered on download (the photo's real name, credit included). */
+  /** Filename offered on download: `Réz körút.001.Fotós.jpg`. */
   downloadName: string;
   /** Intrinsic size from the S3 dimension manifest — lets the tile reserve the
    *  exact frame before the image arrives (no reflow while loading). */
   width?: number;
   height?: number;
+  /** Capture date (EXIF, ISO) from the manifest — the gallery's sort key. */
+  taken?: string;
   lastModified?: string;
   /** Photographer name parsed from a `Name.number.jpg` filename, if any. */
   credit?: string;
 };
 
-/** Written by ~/.hermes/scripts/rezkorut_media_index.py (ranged-GET + exiftool),
- *  one entry per photo: key -> [width, height] with EXIF orientation applied. */
+/** Written by ~/.hermes/scripts/gallery_media_index.py (ranged GET + exiftool):
+ *  key -> {w, h, taken}. `taken` is empty for originals without EXIF. */
 const DIMENSIONS_KEY = "_media-index.json";
+
+type ManifestEntry = { w?: number; h?: number; taken?: string };
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
 /** Token/URL must be stable for days, not hours: Vercel caches file+thumb
@@ -72,19 +76,28 @@ function photographerFromKey(key: string): string | undefined {
   return PERSON_NAME_RE.test(candidate) ? candidate : undefined;
 }
 
-/** Read the dimension manifest. Missing/unreadable is not fatal — tiles then
- *  fall back to a neutral frame instead of guessing wrong. */
-async function getDimensions(client: S3Client, bucket: string, prefix: string) {
+/** Read the manifest. Missing/unreadable is not fatal — tiles then fall back to
+ *  a neutral frame, and photos sort by upload time instead of capture date. */
+async function getManifest(client: S3Client, bucket: string, prefix: string) {
   try {
     const object = await client.send(
       new GetObjectCommand({ Bucket: bucket, Key: `${prefix}/${DIMENSIONS_KEY}` }),
     );
     const raw = await object.Body?.transformToString();
     const parsed = raw ? JSON.parse(raw) : null;
-    return (parsed?.items ?? {}) as Record<string, [number, number]>;
+    return (parsed?.items ?? {}) as Record<string, ManifestEntry>;
   } catch {
-    return {} as Record<string, [number, number]>;
+    return {} as Record<string, ManifestEntry>;
   }
+}
+
+/** Newest photo first by CAPTURE date. Object LastModified is not a date: any
+ *  rename re-upload moves old photos to the top (that is the bug this fixes).
+ *  Photos without an EXIF date go after every dated one, newest upload first
+ *  among themselves — never on top of the gallery. */
+function captureTime(entry: ManifestEntry | undefined, lastModified: number) {
+  const taken = entry?.taken ? Date.parse(entry.taken) : NaN;
+  return Number.isFinite(taken) ? taken : Number.NEGATIVE_INFINITY;
 }
 
 async function getS3MediaItems(): Promise<MediaItem[]> {
@@ -128,10 +141,17 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
     token = list.IsTruncated ? list.NextContinuationToken : undefined;
   } while (token);
 
-  // Sort by lastModified descending (fresh to old)
-  entries.sort((a, b) => b.lastModified - a.lastModified);
+  const manifest = await getManifest(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
 
-  const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
+  // Newest CAPTURE first. Sorting by S3 LastModified instead means every rename
+  // re-upload jumps its photos to the top of the gallery — the bug the owner
+  // saw. Undated originals fall to the end (captureTime = -Infinity), newest
+  // upload first among themselves, so the order stays deterministic.
+  entries.sort((a, b) => {
+    const delta = captureTime(manifest[b.key], b.lastModified) - captureTime(manifest[a.key], a.lastModified);
+    if (delta !== 0) return delta;
+    return b.lastModified - a.lastModified;
+  });
 
   // Download name = `Réz körút.<ordinal>.<Photographer>.<ext>` (plain
   // `Réz körút.<ordinal>.<ext>` when nobody is credited). Ensemble first so every
@@ -151,14 +171,15 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
       tokenSecret,
     );
     const encodedToken = encodeURIComponent(accessToken);
-    const size = dims[entry.key];
+    const info = manifest[entry.key];
     return {
       id: `${index}`,
       viewUrl: `/api/media/file?token=${encodedToken}`,
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
       downloadName: safeName,
-      width: size?.[0],
-      height: size?.[1],
+      width: info?.w,
+      height: info?.h,
+      taken: info?.taken || undefined,
       lastModified: entry.lastModified ? new Date(entry.lastModified).toISOString() : undefined,
       credit,
     };
