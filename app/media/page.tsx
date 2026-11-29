@@ -133,17 +133,19 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
 
   const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
 
-  // Download name = `<Photographer>.Rezkorut.<ordinal>.<ext>` for credited
-  // photos (the owner's format: photographer first, then the ensemble), plain
-  // `Rezkorut.<ordinal>.<ext>` when nobody is credited. The original file name
-  // never appears: it stays inside the encrypted token payload only.
+  // Download name = `Réz körút.<ordinal>.<Photographer>.<ext>` (plain
+  // `Réz körút.<ordinal>.<ext>` when nobody is credited). Ensemble first so every
+  // downloaded photo sorts together in the visitor's Downloads folder; the
+  // original file name stays inside the encrypted token payload only.
   const digits = Math.max(3, String(entries.length).length);
+  const ENSEMBLE = "Réz körút";
 
   return entries.map((entry, index) => {
     const ext = (entry.key.split(".").pop() ?? "jpg").toLowerCase();
     const ordinal = String(index + 1).padStart(digits, "0");
     const credit = photographerFromKey(entry.key);
-    const safeName = credit ? `${credit}.Rezkorut.${ordinal}.${ext}` : `Rezkorut.${ordinal}.${ext}`;
+    const stem = `${ENSEMBLE}.${ordinal}`;
+    const safeName = credit ? `${stem}.${credit}.${ext}` : `${stem}.${ext}`;
     const accessToken = createMediaAccessToken(
       { key: entry.key, name: safeName, exp: mediaTokenExpiry() },
       tokenSecret,
