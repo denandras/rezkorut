@@ -28,8 +28,28 @@ function isSupportedMediaKey(key: string) {
   return IMAGE_EXTENSIONS.has(ext);
 }
 
-function sanitizeDownloadName(name: string) {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "-");
+/** ASCII-safe fallback for the filename (browsers that ignore filename*). */
+function asciiFallbackName(name: string) {
+  const folded = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/^[-.]+|-+$/g, "");
+  return folded || "foto.jpg";
+}
+
+/**
+ * `Fotós Neve.2733.jpg` must arrive in the download folder as exactly that:
+ * the old sanitizer replaced every accented character with a dash, so the
+ * owner got `Bezzegh-Gyula.2733.jpg`. Send an ASCII fallback for old clients
+ * plus the RFC 5987 UTF-8 form that every current browser uses.
+ */
+function contentDisposition(name: string) {
+  const utf8 = encodeURIComponent(name).replace(
+    /['()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${asciiFallbackName(name)}"; filename*=UTF-8''${utf8}`;
 }
 
 function isAllowedPrefixKey(key: string, prefix: string) {
@@ -131,9 +151,8 @@ export async function GET(request: Request) {
     }
 
     const stream = output.Body.transformToWebStream();
-    const safeName = sanitizeDownloadName(payload.name || "image.jpg");
     const disposition = download
-      ? `attachment; filename="${safeName}"`
+      ? contentDisposition(payload.name || "foto.jpg")
       : "inline";
 
     // Use extension-derived type to prevent S3 from serving text/html

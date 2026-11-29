@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import BottomNav from "@/components/bottom-nav";
 import MediaGallery from "@/components/media-gallery";
-import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
 import { createMediaAccessToken } from "@/lib/media-access-token";
 
@@ -26,10 +26,20 @@ export type MediaItem = {
   id: string;
   viewUrl: string;
   downloadUrl: string;
+  /** Filename offered on download (the photo's real name, credit included). */
+  downloadName: string;
+  /** Intrinsic size from the S3 dimension manifest — lets the tile reserve the
+   *  exact frame before the image arrives (no reflow while loading). */
+  width?: number;
+  height?: number;
   lastModified?: string;
   /** Photographer name parsed from a `Name.number.jpg` filename, if any. */
   credit?: string;
 };
+
+/** Written by ~/.hermes/scripts/rezkorut_media_index.py (ranged-GET + exiftool),
+ *  one entry per photo: key -> [width, height] with EXIF orientation applied. */
+const DIMENSIONS_KEY = "_media-index.json";
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
 /** Token/URL must be stable for days, not hours: Vercel caches file+thumb
@@ -41,10 +51,6 @@ const mediaTokenExpiry = () => (Math.floor(Date.now() / WEEK_MS) + 2) * WEEK_MS;
 function isImageKey(key: string) {
   const ext = key.split(".").pop()?.toLowerCase();
   return !!ext && IMAGE_EXTENSIONS.has(ext);
-}
-
-function fileExtension(key: string) {
-  return key.split(".").pop()?.toLowerCase() ?? "jpg";
 }
 
 /**
@@ -64,6 +70,21 @@ function photographerFromKey(key: string): string | undefined {
   const candidate = base.slice(0, dot).trim();
   if (!candidate || candidate.length > 60) return undefined;
   return PERSON_NAME_RE.test(candidate) ? candidate : undefined;
+}
+
+/** Read the dimension manifest. Missing/unreadable is not fatal — tiles then
+ *  fall back to a neutral frame instead of guessing wrong. */
+async function getDimensions(client: S3Client, bucket: string, prefix: string) {
+  try {
+    const object = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: `${prefix}/${DIMENSIONS_KEY}` }),
+    );
+    const raw = await object.Body?.transformToString();
+    const parsed = raw ? JSON.parse(raw) : null;
+    return (parsed?.items ?? {}) as Record<string, [number, number]>;
+  } catch {
+    return {} as Record<string, [number, number]>;
+  }
 }
 
 async function getS3MediaItems(): Promise<MediaItem[]> {
@@ -110,19 +131,25 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
   // Sort by lastModified descending (fresh to old)
   entries.sort((a, b) => b.lastModified - a.lastModified);
 
+  const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
+
   return entries.map((entry, index) => {
-    const ext = fileExtension(entry.key);
     const ordinal = String(index + 1).padStart(3, "0");
-    const safeName = `rezkorut-media-${ordinal}.${ext}`;
+    const sourceName = (entry.key.split("/").pop() ?? "").replace(/[\u0000-\u001f]/g, "");
+    const safeName = `${sourceName || `rezkorut-media-${ordinal}`}`.slice(0, 120);
     const accessToken = createMediaAccessToken(
       { key: entry.key, name: safeName, exp: mediaTokenExpiry() },
       tokenSecret,
     );
     const encodedToken = encodeURIComponent(accessToken);
+    const size = dims[entry.key];
     return {
       id: `${index}`,
       viewUrl: `/api/media/file?token=${encodedToken}`,
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
+      downloadName: safeName,
+      width: size?.[0],
+      height: size?.[1],
       lastModified: entry.lastModified ? new Date(entry.lastModified).toISOString() : undefined,
       credit: photographerFromKey(entry.key),
     };
