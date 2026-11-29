@@ -27,6 +27,8 @@ export type MediaItem = {
   viewUrl: string;
   downloadUrl: string;
   lastModified?: string;
+  /** Photographer name parsed from a `Name.number.jpg` filename, if any. */
+  credit?: string;
 };
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
@@ -43,6 +45,25 @@ function isImageKey(key: string) {
 
 function fileExtension(key: string) {
   return key.split(".").pop()?.toLowerCase() ?? "jpg";
+}
+
+/**
+ * Photographer credit from a `Name.number.jpg` filename.
+ *
+ * Convention: a file whose basename begins with a person's name followed by a
+ * dot (`Rombai Péter.2733.jpg`) credits that person. Only real names qualify —
+ * at least two capitalised words, letters only — so machine names
+ * (`DSCF6150.jpg`, `26-11-25 13-17-02 0239.jpg`) never produce a credit.
+ */
+const PERSON_NAME_RE = /^\p{Lu}[\p{L}'’.-]*(?: \p{Lu}[\p{L}'’.-]*)+$/u;
+
+function photographerFromKey(key: string): string | undefined {
+  const base = key.split("/").pop() ?? "";
+  const dot = base.indexOf(".");
+  if (dot <= 0) return undefined;
+  const candidate = base.slice(0, dot).trim();
+  if (!candidate || candidate.length > 60) return undefined;
+  return PERSON_NAME_RE.test(candidate) ? candidate : undefined;
 }
 
 async function getS3MediaItems(): Promise<MediaItem[]> {
@@ -103,6 +124,7 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
       viewUrl: `/api/media/file?token=${encodedToken}`,
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
       lastModified: entry.lastModified ? new Date(entry.lastModified).toISOString() : undefined,
+      credit: photographerFromKey(entry.key),
     };
   });
 }

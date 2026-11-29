@@ -7,6 +7,8 @@ type MediaItem = {
   id: string;
   viewUrl: string;
   downloadUrl: string;
+  /** Photographer name parsed from a `Name.number.jpg` filename, if any. */
+  credit?: string;
 };
 
 type MediaGalleryProps = {
@@ -29,17 +31,17 @@ export default function MediaGallery({
   const [loadedIds, setLoadedIds] = useState<Record<string, boolean>>({});
   const [failedIds, setFailedIds] = useState<Record<string, boolean>>({});
   const [ratios, setRatios] = useState<Record<string, string>>({});
-  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [lightboxItem, setLightboxItem] = useState<MediaItem | null>(null);
 
   // Lightbox keyboard
   useEffect(() => {
-    if (!lightboxSrc) return;
+    if (!lightboxItem) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxSrc(null);
+      if (e.key === "Escape") setLightboxItem(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxSrc]);
+  }, [lightboxItem]);
 
   if (items.length === 0) {
     return (
@@ -66,7 +68,7 @@ export default function MediaGallery({
             >
               <article
                 className="group relative overflow-hidden rounded-xl border border-neutral-border bg-[#0f2a1a]"
-                onClick={() => isLoaded && setLightboxSrc(item.viewUrl)}
+                onClick={() => isLoaded && setLightboxItem(item)}
                 style={{ cursor: isLoaded ? "pointer" : "default" }}
               >
                 {/* One persistent img over a static placeholder — crossfade
@@ -82,7 +84,7 @@ export default function MediaGallery({
                   ) : (
                     <img
                       src={item.viewUrl}
-                      alt={`Réz körút – ${index + 1}`}
+                      alt={item.credit ? `Fotó: ${item.credit} – Réz körút` : `Réz körút – ${index + 1}`}
                       loading="lazy"
                       decoding="async"
                       draggable={false}
@@ -107,6 +109,13 @@ export default function MediaGallery({
                       }`}
                     />
                   )}
+                  {isLoaded && item.credit && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3 pb-2 pt-10">
+                      <p className="text-[11px] font-medium tracking-wide text-primary/90">
+                        Fotó: {item.credit}
+                      </p>
+                    </div>
+                  )}
                   {isLoaded && (
                     <a
                       href={item.downloadUrl}
@@ -126,23 +135,30 @@ export default function MediaGallery({
         })}
       </div>
 
-      {lightboxSrc && (
+      {lightboxItem && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={() => setLightboxSrc(null)}
+          onClick={() => setLightboxItem(null)}
         >
           <div className="relative max-h-[90dvh] max-w-5xl w-full overflow-hidden rounded-xl">
             <img
-              src={lightboxSrc}
-              alt=""
+              src={lightboxItem.viewUrl}
+              alt={lightboxItem.credit ? `Fotó: ${lightboxItem.credit} – Réz körút` : "Réz körút"}
               loading="eager"
               className="h-auto max-h-[90dvh] w-full object-contain"
               style={{ borderRadius: "0.75rem" }}
             />
+            {lightboxItem.credit && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 pb-3 pt-12">
+                <p className="text-xs font-medium tracking-wide text-primary/90">
+                  Fotó: {lightboxItem.credit}
+                </p>
+              </div>
+            )}
           </div>
           <button
             className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-            onClick={() => setLightboxSrc(null)}
+            onClick={() => setLightboxItem(null)}
             aria-label="Bezárás"
           >
             ×
