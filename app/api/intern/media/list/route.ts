@@ -58,6 +58,7 @@ export async function GET(request: Request) {
   if (!folder) {
     // List top-level folders under media/rec-me/ containing "Réz körút"
     const folders: string[] = [];
+    const candidates: string[] = [];
     let continuationToken: string | undefined;
 
     do {
@@ -74,12 +75,33 @@ export async function GET(request: Request) {
       for (const p of list.CommonPrefixes ?? []) {
         const name = p.Prefix?.replace(REC_ME_PREFIX, "").replace(/\/$/, "");
         if (name && name.toLowerCase().includes("réz körút")) {
-          folders.push(name);
+          candidates.push(p.Prefix!);
         }
       }
 
       continuationToken = list.IsTruncated ? list.NextContinuationToken : undefined;
     } while (continuationToken);
+
+    // Hide folders that hold nothing: the owner manages the recording tree
+    // himself ("hide empty folders … only show them when anything's there").
+    // One probe per candidate is cheaper than a full recursive walk — but it
+    // must skip MinIO's zero-byte folder marker (`<prefix>` itself), which is
+    // always the FIRST object returned, so ask for a few keys, not one.
+    for (const prefix of candidates) {
+      const probe = await client.send(
+        new ListObjectsV2Command({
+          Bucket: cfg.bucket,
+          Prefix: prefix,
+          MaxKeys: 10,
+        }),
+      );
+      const hasFile = (probe.Contents ?? []).some(
+        (obj) => obj.Key && obj.Key !== prefix,
+      );
+      if (!hasFile) continue;
+      const name = prefix.replace(REC_ME_PREFIX, "").replace(/\/$/, "");
+      folders.push(name);
+    }
 
     folders.sort((a, b) => b.localeCompare(a));
 
