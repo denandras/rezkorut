@@ -133,15 +133,17 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
 
   const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
 
-  // Downloads must not leak the photographer's file name: the owner asked for
-  // `Rezkorut.001.jpg` (ensemble + ordinal). The real name stays only on the
-  // S3 key, which the token signs but never exposes.
+  // Download name = `<Photographer>.Rezkorut.<ordinal>.<ext>` for credited
+  // photos (the owner's format: photographer first, then the ensemble), plain
+  // `Rezkorut.<ordinal>.<ext>` when nobody is credited. The original file name
+  // never appears: it stays inside the encrypted token payload only.
   const digits = Math.max(3, String(entries.length).length);
 
   return entries.map((entry, index) => {
     const ext = (entry.key.split(".").pop() ?? "jpg").toLowerCase();
     const ordinal = String(index + 1).padStart(digits, "0");
-    const safeName = `Rezkorut.${ordinal}.${ext}`;
+    const credit = photographerFromKey(entry.key);
+    const safeName = credit ? `${credit}.Rezkorut.${ordinal}.${ext}` : `Rezkorut.${ordinal}.${ext}`;
     const accessToken = createMediaAccessToken(
       { key: entry.key, name: safeName, exp: mediaTokenExpiry() },
       tokenSecret,
@@ -156,7 +158,7 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
       width: size?.[0],
       height: size?.[1],
       lastModified: entry.lastModified ? new Date(entry.lastModified).toISOString() : undefined,
-      credit: photographerFromKey(entry.key),
+      credit,
     };
   });
 }
