@@ -133,10 +133,15 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
 
   const dims = await getDimensions(client, cfg.bucket, cfg.prefix.replace(/\/+$/, ""));
 
+  // Downloads must not leak the photographer's file name: the owner asked for
+  // `Rezkorut.001.jpg` (ensemble + ordinal). The real name stays only on the
+  // S3 key, which the token signs but never exposes.
+  const digits = Math.max(3, String(entries.length).length);
+
   return entries.map((entry, index) => {
-    const ordinal = String(index + 1).padStart(3, "0");
-    const sourceName = (entry.key.split("/").pop() ?? "").replace(/[\u0000-\u001f]/g, "");
-    const safeName = `${sourceName || `rezkorut-media-${ordinal}`}`.slice(0, 120);
+    const ext = (entry.key.split(".").pop() ?? "jpg").toLowerCase();
+    const ordinal = String(index + 1).padStart(digits, "0");
+    const safeName = `Rezkorut.${ordinal}.${ext}`;
     const accessToken = createMediaAccessToken(
       { key: entry.key, name: safeName, exp: mediaTokenExpiry() },
       tokenSecret,
