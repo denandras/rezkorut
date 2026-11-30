@@ -348,6 +348,9 @@ export async function createOrderAndCheckoutSession(
     locale: "hu",
     client_reference_id: (order as RkOrder).id,
     metadata: {
+      // Ownership marker: the same Stripe account also runs the recording site and
+      // the art shop, and Stripe posts every event to every endpoint.
+      app: "rk",
       order_id: (order as RkOrder).id,
       concert_id: concert.concert_id,
     },

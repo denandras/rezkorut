@@ -70,6 +70,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "bad_signature" }, { status: 400 });
   }
 
+  // Another app's session on the shared Stripe account (recording site, art shop):
+  // skip it before any DB work. Sessions created before the marker have no `app`
+  // and fall through to the order lookup, which skips them anyway.
+  if (event.type.startsWith("checkout.session.")) {
+    const appTag = (event.data.object as { metadata?: Record<string, string> | null }).metadata?.app;
+    if (appTag && appTag !== "rk") {
+      console.log(`[api/tickets/webhook/stripe] foreign app session app=${appTag} — ignored`);
+      return NextResponse.json({ received: true, ignored: "foreign_app" });
+    }
+  }
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
