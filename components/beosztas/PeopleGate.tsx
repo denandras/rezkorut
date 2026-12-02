@@ -180,7 +180,7 @@ export default function PeopleGate({
                               ? "text-[#86e3a0]"
                               : band === "maybe"
                                 ? "text-[#e6be5f]"
-                                : "rk-alert-text text-[#ed9a91]"
+                                : "text-[#ed9a91]"
                         }`}
                       >
                         {meter ? `${pct}%` : "–"}
