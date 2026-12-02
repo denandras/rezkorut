@@ -169,6 +169,108 @@ body {
   }
 }
 
+/* ---------- People gate fill meter (/intern/probarend → Személyek) ----------
+   Each person's field shows how much of the shown month is answered:
+   100% → full green field (acknowledged), 0 < x < 100 → yellow field filled to
+   the real percentage, 0 → red alert hairline. Green sweeps a light band to
+   read as "done", red breathes to read as "needs attention". */
+@keyframes rk-fill-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rk-fill-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-14deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(360%) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rk-alert-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.rk-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  animation: rk-fill-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rk-fill-yes {
+  background: linear-gradient(90deg, rgba(134, 227, 160, 0.34), rgba(134, 227, 160, 0.14));
+  border-right: 1px solid rgba(134, 227, 160, 0.55);
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rk-fill-maybe {
+  background: linear-gradient(90deg, rgba(230, 190, 95, 0.32), rgba(230, 190, 95, 0.12));
+  border-right: 1px solid rgba(230, 190, 95, 0.5);
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rk-sheen {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* green = full: one acknowledging sweep, then a calm repeat every 7 s */
+.rk-sheen-yes {
+  animation: rk-fill-sheen 1500ms ease-out 420ms 1 both, rk-fill-sheen 2200ms ease-in-out 5.4s infinite;
+}
+
+/* yellow = partial: a single sweep as the field grows to its real width */
+.rk-sheen-maybe {
+  background: linear-gradient(90deg, rgba(255, 246, 214, 0) 0%, rgba(255, 246, 214, 0.14) 50%, rgba(255, 246, 214, 0) 100%);
+  animation: rk-fill-sheen 1300ms ease-out 320ms 1 both;
+}
+
+.rk-alert-rail {
+  background: linear-gradient(180deg, rgba(237, 154, 145, 0.95), rgba(237, 154, 145, 0.45));
+  box-shadow: 0 0 10px rgba(237, 154, 145, 0.35);
+  animation: rk-alert-breathe 2600ms ease-in-out infinite;
+}
+
+.rk-alert-text {
+  animation: rk-alert-breathe 2600ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-fill,
+  .rk-sheen,
+  .rk-alert-rail,
+  .rk-alert-text {
+    animation: none;
+  }
+  .rk-sheen {
+    display: none;
+  }
+  .rk-alert-rail,
+  .rk-alert-text {
+    opacity: 0.7;
+  }
+}
+
 /* iOS Safari zooms into any focused field whose font-size is below 16px, then
    leaves the page scaled in. Keep every text field at 16px on small screens so
    focusing one never zooms. Tailwind's text-[13px] utilities would win on

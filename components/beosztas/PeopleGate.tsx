@@ -80,16 +80,37 @@ export default function PeopleGate({
           const { answered, total, lifetime } = progress(p.id);
           const confirming = confirmId === p.id;
           const editing = editingId === p.id;
+          // Fill of the shown month: every cell answered = green and the field
+          // fills completely; some = yellow filled to the REAL percentage;
+          // none = red, no fill, breathing hairline. Zero marks is data; a
+          // month with no cells at all is "unknown" and gets no meter.
+          const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+          const band: "yes" | "maybe" | "no" = total === 0 ? "no" : answered >= total ? "yes" : answered > 0 ? "maybe" : "no";
+          const meter = total > 0;
 
           return (
             <li
               key={p.id}
-              className={`flex items-center gap-1.5 rounded-xl border px-1.5 py-1 transition-colors ${
+              className={`relative flex items-center gap-1.5 overflow-hidden rounded-xl border px-1.5 py-1 transition-colors ${
                 sel ? "border-primary/60 bg-primary/[0.10]" : "border-neutral-border bg-neutral-dark/40"
               }`}
             >
+              {meter && band !== "no" && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
+                  style={{ width: `${pct}%` }}
+                >
+                  <div className={`rk-fill rk-fill-${band}`} />
+                  <span className={`rk-sheen rk-sheen-${band}`} />
+                </div>
+              )}
+              {meter && band === "no" && (
+                <span aria-hidden="true" className="rk-alert-rail pointer-events-none absolute inset-y-0 left-0 w-[3px]" />
+              )}
+
               {editing ? (
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pl-1.5">
+                <div className="relative z-[1] flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pl-1.5">
                   <input
                     value={editName}
                     autoFocus
@@ -126,7 +147,7 @@ export default function PeopleGate({
                     type="button"
                     onClick={() => onSelect(p.id)}
                     aria-current={sel ? "true" : undefined}
-                    className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-primary/[0.06]"
+                    className="relative z-[1] flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-primary/[0.06]"
                   >
                     <span
                       className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tracking-wide ${
@@ -144,15 +165,34 @@ export default function PeopleGate({
                       {p.name}
                     </span>
                     <span
-                      className="shrink-0 text-[11.5px] tabular-nums text-ink-faint"
-                      title={`${answered}/${total} megjelölve ebben a hónapban · ${lifetime} megjelölés mára és a jövőre`}
+                      className="shrink-0 text-right"
+                      title={
+                        meter
+                          ? `${pct}% kitöltve ebben a hónapban (${answered}/${total} megjelölve) · ${lifetime} megjelölés mára és a jövőre`
+                          : `${answered}/${total} megjelölve ebben a hónapban · ${lifetime} megjelölés mára és a jövőre`
+                      }
                     >
-                      {answered}/{total} · {lifetime}
+                      <span
+                        className={`block text-[13px] font-semibold tabular-nums ${
+                          !meter
+                            ? "text-ink-faint"
+                            : band === "yes"
+                              ? "text-[#86e3a0]"
+                              : band === "maybe"
+                                ? "text-[#e6be5f]"
+                                : "rk-alert-text text-[#ed9a91]"
+                        }`}
+                      >
+                        {meter ? `${pct}%` : "–"}
+                      </span>
+                      <span className="block text-[11px] tabular-nums text-ink-faint">
+                        {answered}/{total} · {lifetime}
+                      </span>
                     </span>
                   </button>
 
                   {confirming ? (
-                    <div className="flex shrink-0 items-center gap-1">
+                    <div className="relative z-[1] flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         onClick={() => {
@@ -172,7 +212,7 @@ export default function PeopleGate({
                       </button>
                     </div>
                   ) : (
-                    <div className="flex shrink-0 items-center">
+                    <div className="relative z-[1] flex shrink-0 items-center">
                       <button
                         type="button"
                         role="switch"
