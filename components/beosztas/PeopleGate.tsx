@@ -98,7 +98,7 @@ export default function PeopleGate({
               {meter && band !== "no" && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
+                  className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden transition-[width] duration-700 ease-out"
                   style={{ width: `${pct}%` }}
                 >
                   <div className={`rk-fill rk-fill-${band}`} />

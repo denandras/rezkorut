@@ -216,6 +216,14 @@ export function useSchedule(): ScheduleData {
 
   /* ---------- realtime: all three tables ---------- */
 
+  const liveRef = useRef(true);
+  const syncNow = useCallback(() => {
+    void fetchPeople();
+    void fetchMarks();
+    void fetchLocks();
+    void fetchSlots();
+  }, [fetchPeople, fetchMarks, fetchLocks, fetchSlots]);
+
   useEffect(() => {
     const ch = supabase
       .channel("beosztas-live")
@@ -231,12 +239,37 @@ export function useSchedule(): ScheduleData {
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "sched_locks" }, () => void fetchLocks())
       .on("postgres_changes", { event: "*", schema: "public", table: "sched_slots" }, () => void fetchSlots())
-      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+      .subscribe((status) => {
+        const ok = status === "SUBSCRIBED";
+        setLive(ok);
+        // A re-subscribe after a drop (phone asleep, network switch, laptop lid)
+        // means events were missed while the socket was down: catch up from the
+        // tables instead of showing stale numbers until the next manual reload.
+        if (ok && !liveRef.current) syncNow();
+        liveRef.current = ok;
+      });
 
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [fetchPeople, fetchMarks, fetchLocks, fetchSlots]);
+  }, [fetchPeople, fetchMarks, fetchLocks, fetchSlots, syncNow]);
+
+  /* A tab that comes back into view (or back online) must not keep numbers from an
+     hour ago: catch up from the tables. Event-driven, so this is not polling. */
+  useEffect(() => {
+    const catchUp = () => {
+      if (document.visibilityState !== "visible") return;
+      syncNow();
+    };
+    document.addEventListener("visibilitychange", catchUp);
+    window.addEventListener("focus", catchUp);
+    window.addEventListener("online", catchUp);
+    return () => {
+      document.removeEventListener("visibilitychange", catchUp);
+      window.removeEventListener("focus", catchUp);
+      window.removeEventListener("online", catchUp);
+    };
+  }, [syncNow]);
 
   /* ---------- lock housekeeping: expiry tick + background sweep ---------- */
 
