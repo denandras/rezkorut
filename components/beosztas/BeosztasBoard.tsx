@@ -103,7 +103,6 @@ export default function BeosztasBoard({
 
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
-  const monthDayCount = monthDates(year, month).length;
 
   /**
    * Person-first selection. Derived, never stored twice: if the chosen person is
@@ -210,10 +209,13 @@ export default function BeosztasBoard({
   const todayIso = useMemo(() => iso(new Date()), []);
   const personProgress = useCallback(
     (personId: string) => {
-      const total = monthDayCount * d.slots.length;
+      // Same range as the grid: today → month end for the current month, the whole
+      // month otherwise. Counting the whole month made someone who had filled every
+      // VISIBLE cell read 90/93 = 97% and never turn green — the past days of the
+      // current month are not markable any more, so they must not be in the denominator.
+      const total = viewDays.length * d.slots.length;
       let answered = 0;
-      for (const dt of monthDates(year, month)) {
-        const day = iso(dt);
+      for (const day of viewDays) {
         for (const s of d.slots) {
           if (d.marks.get(markKey(personId, day, s.id))) answered++;
         }
@@ -229,7 +231,7 @@ export default function BeosztasBoard({
       }
       return { answered, total, lifetime };
     },
-    [d.marks, year, month, monthDayCount, todayIso]
+    [d.marks, d.slots, viewDays, todayIso]
   );
 
   if (showPeople) {

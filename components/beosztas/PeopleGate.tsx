@@ -168,8 +168,8 @@ export default function PeopleGate({
                       className="shrink-0 text-right"
                       title={
                         meter
-                          ? `${pct}% kitöltve ebben a hónapban (${answered}/${total} megjelölve) · ${lifetime} megjelölés mára és a jövőre`
-                          : `${answered}/${total} megjelölve ebben a hónapban · ${lifetime} megjelölés mára és a jövőre`
+                          ? `${pct}% kitöltve a látható napokra (${answered}/${total} megjelölve) · ${lifetime} megjelölés mára és a jövőre`
+                          : `${answered}/${total} megjelölve · ${lifetime} megjelölés mára és a jövőre`
                       }
                     >
                       <span
