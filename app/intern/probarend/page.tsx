@@ -7,7 +7,7 @@ import { useInternAuth } from "@/lib/intern-auth";
 import BeosztasBoard from "@/components/beosztas/BeosztasBoard";
 
 export default function BeosztasPage() {
-  const { authed } = useInternAuth();
+  const { authed, refresh } = useInternAuth();
   const [live, setLive] = useState(true);
   const [queued, setQueued] = useState(0);
   const refetchRef = useRef<() => void>(() => {});
@@ -23,7 +23,7 @@ export default function BeosztasPage() {
 
   if (authed === null) return null;
 
-  if (!authed) return <InternGate />;
+  if (!authed) return <InternGate onSuccess={refresh} />;
 
   return (
     // The page scrolls; no inner scroll containers anywhere in the grid.

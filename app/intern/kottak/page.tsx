@@ -47,7 +47,7 @@ function normalizeText(value: string) {
 }
 
 export default function KottakPage() {
-  const { authed } = useInternAuth();
+  const { authed, refresh } = useInternAuth();
 
   const [path, setPath] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
@@ -111,7 +111,7 @@ export default function KottakPage() {
 
   if (authed === null) return null;
 
-  if (!authed) return <InternGate />;
+  if (!authed) return <InternGate onSuccess={refresh} />;
 
   const breadcrumbs = listing?.breadcrumbs ?? [];
   const rootFolders = listing?.folders ?? [];

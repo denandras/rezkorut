@@ -33,7 +33,7 @@ function ChevronRight({ className }: { className?: string }) {
 }
 
 export default function KepekPage() {
-  const { authed } = useInternAuth();
+  const { authed, refresh } = useInternAuth();
 
   const [path, setPath] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
@@ -88,7 +88,7 @@ export default function KepekPage() {
 
   if (authed === null) return null;
 
-  if (!authed) return <InternGate />;
+  if (!authed) return <InternGate onSuccess={refresh} />;
 
   const breadcrumbs = listing?.breadcrumbs ?? [];
   const folders = listing?.folders ?? [];

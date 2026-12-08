@@ -40,7 +40,7 @@ function FileTypeIcon({ contentType, className }: { contentType: string; classNa
 }
 
 export default function MediaBrowserPage() {
-  const { authed } = useInternAuth();
+  const { authed, refresh } = useInternAuth();
 
   // Browser state
   const [folders, setFolders] = useState<string[]>([]);
@@ -136,7 +136,7 @@ export default function MediaBrowserPage() {
 
   if (authed === null) return null;
 
-  if (!authed) return <InternGate />;
+  if (!authed) return <InternGate onSuccess={refresh} />;
 
   return (
     <div className="min-h-screen bg-background-dark">

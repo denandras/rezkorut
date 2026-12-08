@@ -28,7 +28,17 @@ export default function InternGate({ onSuccess }: { onSuccess?: () => void }) {
     const ok = await login(input);
     setBusy(false);
     if (ok) {
-      onSuccess?.();
+      if (onSuccess) {
+        // Pages hold `authed` in client state: without this the form stays on
+        // screen even though the cookie is valid (router.refresh only re-renders
+        // server components, so it cannot flip that state).
+        onSuccess();
+      } else {
+        // Fallback for a page that forgot to pass onSuccess: the cookie is
+        // already set, so a reload lands straight inside.
+        window.location.reload();
+        return;
+      }
       router.refresh();
     } else {
       setError(true);

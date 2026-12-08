@@ -7,14 +7,14 @@ import { useInternAuth } from "@/lib/intern-auth";
 import KanbanBoard from "@/components/kanban/Board";
 
 export default function KanbanPage() {
-  const { authed } = useInternAuth();
+  const { authed, refresh } = useInternAuth();
 
   useEffect(() => {
   }, []);
 
   if (authed === null) return null;
 
-  if (!authed) return <InternGate />;
+  if (!authed) return <InternGate onSuccess={refresh} />;
 
   return (
     // Mobile: min-h-dvh + no overflow lock → the PAGE scrolls and columns grow
