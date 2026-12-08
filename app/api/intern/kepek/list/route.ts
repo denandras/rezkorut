@@ -1,6 +1,7 @@
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
 import { createMediaAccessToken } from "@/lib/media-access-token";
+import { requireInternSession } from "@/lib/intern-api-auth";
 import {
   KEPEK_ROOT,
   SERVABLE_EXTENSIONS,
@@ -132,6 +133,9 @@ function buildFile(
 }
 
 export async function GET(request: Request) {
+  const denied = requireInternSession(request);
+  if (denied) return denied;
+
   const cfg = getS4Config();
   const tokenSecret = getMediaTokenSecret();
 

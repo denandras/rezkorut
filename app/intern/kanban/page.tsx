@@ -2,61 +2,19 @@
 
 import { useState, useEffect } from "react";
 import BottomNav from "@/components/bottom-nav";
+import InternGate from "@/components/intern-gate";
+import { useInternAuth } from "@/lib/intern-auth";
 import KanbanBoard from "@/components/kanban/Board";
-import { INTERN_PASSWORD, getInternAuth, setInternAuth } from "@/lib/intern-auth";
-import { InternTitle } from "@/components/intern-title";
 
 export default function KanbanPage() {
-  const [authed, setAuthed] = useState(false);
-  const [input, setInput] = useState("");
-  const [error, setError] = useState(false);
-  const [ready, setReady] = useState(false);
+  const { authed } = useInternAuth();
 
   useEffect(() => {
-    if (getInternAuth()) {
-      setAuthed(true);
-    }
-    setReady(true);
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (input === INTERN_PASSWORD) {
-      setInternAuth();
-      setAuthed(true);
-      setError(false);
-    } else {
-      setError(true);
-    }
-  }
+  if (authed === null) return null;
 
-  if (!ready) return null;
-
-  if (!authed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background-dark px-6">
-        <div className="w-full max-w-xs">
-          <InternTitle />
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <input
-              type="password"
-              placeholder="Jelszó"
-              value={input}
-              onChange={(e) => { setInput(e.target.value); setError(false); }}
-              className="rounded-lg border border-neutral-border bg-neutral-dark px-4 py-3 text-base text-neutral-100 placeholder:text-neutral-500 outline-none focus:border-primary"
-            />
-            {error && <p className="text-xs text-red-400">Helytelen jelszó.</p>}
-            <button
-              type="submit"
-              className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-80"
-            >
-              Belépés
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  if (!authed) return <InternGate />;
 
   return (
     // Mobile: min-h-dvh + no overflow lock → the PAGE scrolls and columns grow

@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import BottomNav from "@/components/bottom-nav";
-import { INTERN_PASSWORD, getInternAuth, setInternAuth } from "@/lib/intern-auth";
-import { InternTitle } from "@/components/intern-title";
+import InternGate from "@/components/intern-gate";
+import { useInternAuth } from "@/lib/intern-auth";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -40,10 +40,7 @@ function FileTypeIcon({ contentType, className }: { contentType: string; classNa
 }
 
 export default function MediaBrowserPage() {
-  const [authed, setAuthed] = useState(false);
-  const [input, setInput] = useState("");
-  const [error, setError] = useState(false);
-  const [ready, setReady] = useState(false);
+  const { authed } = useInternAuth();
 
   // Browser state
   const [folders, setFolders] = useState<string[]>([]);
@@ -59,20 +56,7 @@ export default function MediaBrowserPage() {
 
   // --- Auth (same pattern as other intern pages) ---
   useEffect(() => {
-    if (getInternAuth()) setAuthed(true);
-    setReady(true);
   }, []);
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (input === INTERN_PASSWORD) {
-      setInternAuth();
-      setAuthed(true);
-      setError(false);
-    } else {
-      setError(true);
-    }
-  }
 
   // --- Fetch folders ---
   const fetchFolders = useCallback(async () => {
@@ -150,33 +134,9 @@ export default function MediaBrowserPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [playingFile]);
 
-  if (!ready) return null;
+  if (authed === null) return null;
 
-  if (!authed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background-dark px-6">
-        <div className="w-full max-w-xs">
-          <InternTitle />
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <input
-              type="password"
-              placeholder="Jelszó"
-              value={input}
-              onChange={(e) => { setInput(e.target.value); setError(false); }}
-              className="rounded-lg border border-neutral-border bg-neutral-dark px-4 py-3 text-base text-neutral-100 placeholder:text-neutral-500 outline-none focus:border-primary"
-            />
-            {error && <p className="text-xs text-red-400">Helytelen jelszó.</p>}
-            <button
-              type="submit"
-              className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-80"
-            >
-              Belépés
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  if (!authed) return <InternGate />;
 
   return (
     <div className="min-h-screen bg-background-dark">

@@ -1,17 +1,17 @@
 import { cookies, headers } from "next/headers";
 
+import { INTERN_COOKIE, verifyInternSession } from "@/lib/intern-session";
+
 /**
  * Server-side helpers for the intern pages that render data into the HTML
  * (/intern, /intern/koncertek). The pages stay cookie-gated exactly like the
- * older client pages — the same `rezkorut-intern-auth=1` cookie — but the
- * authed view is server-rendered so the dashboard is in the response HTML.
+ * older client pages — but the cookie is now an HMAC-signed session token
+ * (lib/intern-session.ts), verified here, not a forgeable `=1` literal.
  */
 
-const INTERN_COOKIE = "rezkorut-intern-auth";
-
-/** True when the incoming request carries the intern cookie. */
+/** True when the incoming request carries a valid signed intern session. */
 export async function hasInternCookie(): Promise<boolean> {
-  return (await cookies()).get(INTERN_COOKIE)?.value === "1";
+  return verifyInternSession((await cookies()).get(INTERN_COOKIE)?.value);
 }
 
 /**
@@ -26,7 +26,7 @@ export async function hasInternCookie(): Promise<boolean> {
 export async function fetchInternApi<T>(path: string): Promise<T | null> {
   const h = await headers();
   const cookie = h.get("cookie") ?? "";
-  if (!cookie.split(";").some((part) => part.trim() === `${INTERN_COOKIE}=1`)) {
+  if (!(await hasInternCookie())) {
     return null;
   }
   const host = h.get("host");

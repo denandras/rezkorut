@@ -72,6 +72,18 @@ export async function GET(request: Request) {
     return new Response("Too many requests", { status: 429 });
   }
 
+  // Access tokens are valid for 30 minutes (and photo/scores tokens for days),
+  // so a token URL copied out of the page must not be turned into a permanent
+  // public CDN asset. Keep the byte cache PRIVATE so only the same browser
+  // reuses it.
+  return serveMedia(request, cfg, tokenSecret);
+}
+
+async function serveMedia(
+  request: Request,
+  cfg: ReturnType<typeof getS4Config> & object,
+  tokenSecret: string,
+) {
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
   const download = searchParams.get("download") === "1";

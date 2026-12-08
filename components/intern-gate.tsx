@@ -1,27 +1,34 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-import { INTERN_PASSWORD, setInternAuth } from "@/lib/intern-auth";
+import { login } from "@/lib/intern-auth";
 import { InternTitle } from "@/components/intern-title";
 
 /**
- * Client password gate for the server-rendered intern pages (/intern,
- * /intern/koncertek). Same rule as the older client pages — NEXT_PUBLIC
- * INTERN_PASSWORD plus the intern cookie — but on success it refreshes the
- * route so the server component re-renders the authenticated view.
+ * Client password gate for the client-rendered intern pages (kanban, kottak,
+ * kepek, media, probarend).
+ *
+ * The password is only ever sent to POST /api/intern/login, which checks it
+ * against the server-only INTERN_PASSWORD and sets a signed HttpOnly cookie.
+ * Nothing in this file (or the bundle) can validate the password itself.
  */
-export default function InternGate() {
+export default function InternGate({ onSuccess }: { onSuccess?: () => void }) {
   const router = useRouter();
   const [input, setInput] = useState("");
   const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (input === INTERN_PASSWORD) {
-      setInternAuth();
-      setError(false);
+    if (busy) return;
+    setBusy(true);
+    setError(false);
+    const ok = await login(input);
+    setBusy(false);
+    if (ok) {
+      onSuccess?.();
       router.refresh();
     } else {
       setError(true);
@@ -46,9 +53,10 @@ export default function InternGate() {
           {error && <p className="text-xs text-red-400">Helytelen jelszó.</p>}
           <button
             type="submit"
-            className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-80"
+            disabled={busy}
+            className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-80 disabled:opacity-60"
           >
-            Belépés
+            {busy ? "Belépés…" : "Belépés"}
           </button>
         </form>
       </div>

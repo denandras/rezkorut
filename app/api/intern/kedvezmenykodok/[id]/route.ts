@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setDiscountCodeActiveWithStripe } from "@/lib/discount-codes";
 import { getStripeClient } from "@/lib/stripe-tickets";
 import { getDiscountCodeById, getTicketDb } from "@/lib/ticket-db";
+import { INTERN_COOKIE, verifyInternSession } from "@/lib/intern-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,7 +20,7 @@ export const runtime = "nodejs";
 type RouteContext = { params: Promise<{ id: string }> };
 
 function isIntern(req: NextRequest): boolean {
-  return req.cookies.get("rezkorut-intern-auth")?.value === "1";
+  return verifyInternSession(req.cookies.get(INTERN_COOKIE)?.value);
 }
 
 export async function PATCH(req: NextRequest, ctx: RouteContext) {
