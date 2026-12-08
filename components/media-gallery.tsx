@@ -6,6 +6,9 @@ import { IconDownload } from "@/components/icons";
 type MediaItem = {
   id: string;
   viewUrl: string;
+  /** Resized tile variants; `viewUrl` is used when an item has none. */
+  tileUrl?: string;
+  tileSrcSet?: string;
   downloadUrl: string;
   /** Real filename offered on download (`Fotós Neve.2733.jpg`). */
   downloadName?: string;
@@ -106,7 +109,9 @@ export default function MediaGallery({
                     </div>
                   ) : (
                     <img
-                      src={item.viewUrl}
+                      src={item.tileUrl ?? item.viewUrl}
+                      srcSet={item.tileSrcSet}
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
                       data-media-tile={item.id}
                       alt={item.credit ? `Fotó: ${item.credit} – Réz körút` : `Rézkörút – ${index + 1}`}
                       width={item.width}

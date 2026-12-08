@@ -24,7 +24,12 @@ export const dynamic = "force-dynamic";
 
 export type MediaItem = {
   id: string;
+  /** Lightbox image: a 1600 px WebP, never the multi-MB original. */
   viewUrl: string;
+  /** Gallery tile: 800 px WebP (480 px on phones via `tileSrcSet`). */
+  tileUrl: string;
+  tileSrcSet: string;
+  /** Download stays the untouched original. */
   downloadUrl: string;
   /** Filename offered on download: `Réz körút.001.Fotós.jpg`. */
   downloadName: string;
@@ -172,9 +177,15 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
     );
     const encodedToken = encodeURIComponent(accessToken);
     const info = manifest[entry.key];
+    // Views and tiles come from the thumb route (WebP, resized); only the
+    // download link points at the original file. Tokens are shared, so both
+    // routes verify the same payload.
+    const thumb = (w: number) => `/api/media/thumb?token=${encodedToken}&w=${w}`;
     return {
       id: `${index}`,
-      viewUrl: `/api/media/file?token=${encodedToken}`,
+      viewUrl: thumb(1600),
+      tileUrl: thumb(800),
+      tileSrcSet: [480, 800, 1600].map((w) => `${thumb(w)} ${w}w`).join(", "),
       downloadUrl: `/api/media/file?token=${encodedToken}&download=1`,
       downloadName: safeName,
       width: info?.w,
