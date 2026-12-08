@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { isValidCode } from "@/lib/ticket-code";
 import { getTicketDb } from "@/lib/ticket-db";
+import { INTERN_COOKIE, verifyInternSession } from "@/lib/intern-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,7 +24,7 @@ export const runtime = "nodejs";
  */
 
 function isIntern(req: NextRequest): boolean {
-  return req.cookies.get("rezkorut-intern-auth")?.value === "1";
+  return verifyInternSession(req.cookies.get(INTERN_COOKIE)?.value);
 }
 
 type TicketRow = {

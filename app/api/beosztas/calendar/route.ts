@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import crypto from "node:crypto";
+import { INTERN_COOKIE, verifyInternSession } from "@/lib/intern-session";
 
 /*
  * Server-side relay to the calendar webhook that runs on the Hermes box.
@@ -15,7 +16,7 @@ export const runtime = "nodejs";
 export async function POST(req: NextRequest) {
   // Same cookie gate as every /intern page: without it anyone on the internet
   // could post rehearsals into the band calendar.
-  if (req.cookies.get("rezkorut-intern-auth")?.value !== "1") {
+  if (!verifyInternSession(req.cookies.get(INTERN_COOKIE)?.value)) {
     return NextResponse.json({ ok: false, error: "Bejelentkezés szükséges." }, { status: 401 });
   }
 

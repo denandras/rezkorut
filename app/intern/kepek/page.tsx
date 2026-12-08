@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import BottomNav from "@/components/bottom-nav";
+import InternGate from "@/components/intern-gate";
+import { useInternAuth } from "@/lib/intern-auth";
 import KepekGallery from "@/components/kepek-gallery";
 import { IconDownload } from "@/components/icons";
-import { INTERN_PASSWORD, getInternAuth, setInternAuth } from "@/lib/intern-auth";
-import { InternTitle } from "@/components/intern-title";
 import type { KepekFile, KepekFolder } from "@/lib/kepek";
 
 type Listing = {
@@ -33,10 +33,7 @@ function ChevronRight({ className }: { className?: string }) {
 }
 
 export default function KepekPage() {
-  const [authed, setAuthed] = useState(false);
-  const [input, setInput] = useState("");
-  const [error, setError] = useState(false);
-  const [ready, setReady] = useState(false);
+  const { authed } = useInternAuth();
 
   const [path, setPath] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
@@ -45,8 +42,6 @@ export default function KepekPage() {
 
   // --- Auth ---
   useEffect(() => {
-    if (getInternAuth()) setAuthed(true);
-    setReady(true);
 
     const params = new URLSearchParams(window.location.search);
     setPath(params.get("p") ?? "");
@@ -91,47 +86,9 @@ export default function KepekPage() {
     if (authed) load(path);
   }, [authed, path, load]);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (input === INTERN_PASSWORD) {
-      setInternAuth();
-      setAuthed(true);
-      setError(false);
-    } else {
-      setError(true);
-    }
-  }
+  if (authed === null) return null;
 
-  if (!ready) return null;
-
-  if (!authed) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background-dark px-6">
-        <div className="w-full max-w-xs">
-          <InternTitle />
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-            <input
-              type="password"
-              placeholder="Jelszó"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setError(false);
-              }}
-              className="rounded-lg border border-neutral-border bg-neutral-dark px-4 py-3 text-base text-neutral-100 placeholder:text-neutral-500 outline-none focus:border-primary"
-            />
-            {error && <p className="text-xs text-red-400">Helytelen jelszó.</p>}
-            <button
-              type="submit"
-              className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-neutral-900 transition-opacity hover:opacity-80"
-            >
-              Belépés
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  if (!authed) return <InternGate />;
 
   const breadcrumbs = listing?.breadcrumbs ?? [];
   const folders = listing?.folders ?? [];
