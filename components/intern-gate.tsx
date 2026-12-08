@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { login } from "@/lib/intern-auth";
@@ -15,7 +14,6 @@ import { InternTitle } from "@/components/intern-title";
  * Nothing in this file (or the bundle) can validate the password itself.
  */
 export default function InternGate({ onSuccess }: { onSuccess?: () => void }) {
-  const router = useRouter();
   const [input, setInput] = useState("");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,23 +24,16 @@ export default function InternGate({ onSuccess }: { onSuccess?: () => void }) {
     setBusy(true);
     setError(false);
     const ok = await login(input);
-    setBusy(false);
     if (ok) {
-      if (onSuccess) {
-        // Pages hold `authed` in client state: without this the form stays on
-        // screen even though the cookie is valid (router.refresh only re-renders
-        // server components, so it cannot flip that state).
-        onSuccess();
-      } else {
-        // Fallback for a page that forgot to pass onSuccess: the cookie is
-        // already set, so a reload lands straight inside.
-        window.location.reload();
-        return;
-      }
-      router.refresh();
-    } else {
-      setError(true);
+      onSuccess?.();
+      // Hard navigation, not router.refresh(): the cookie is already set, so a
+      // full page load re-runs every check from scratch. Relying on client
+      // state + refresh left members staring at the form with a valid session.
+      window.location.replace(window.location.href);
+      return;
     }
+    setBusy(false);
+    setError(true);
   }
 
   return (

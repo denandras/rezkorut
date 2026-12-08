@@ -58,8 +58,10 @@ export async function POST(req: NextRequest) {
   }
 
   if (!checkInternPassword(password)) {
+    console.log(`[intern/login] wrong password ip=${ip} ua=${(req.headers.get("user-agent") || "").slice(0, 60)}`);
     return NextResponse.json({ error: "Helytelen jelszó." }, { status: 401 });
   }
+  console.log(`[intern/login] ok ip=${ip} ua=${(req.headers.get("user-agent") || "").slice(0, 60)}`);
 
   const { token, expires } = createInternSession();
   const res = NextResponse.json({ ok: true });
