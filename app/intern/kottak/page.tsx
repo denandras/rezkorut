@@ -217,13 +217,13 @@ export default function KottakPage() {
         {!loading && !loadError && (
           <>
             {folders.length > 0 && (
-              <div className="mb-6 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mb-4 flex flex-col gap-2">{/* one simple list, one item per row — no card/grid view (user-set) */}
                 {folders.map((folder) => (
                   <button
                     key={folder.path}
                     type="button"
                     onClick={() => navigate(folder.path)}
-                    className="group flex items-center gap-3 rounded-xl border border-neutral-border bg-neutral-dark/50 px-4 py-3 text-left transition-colors hover:border-primary/50 hover:bg-neutral-dark"
+                    className="group flex w-full items-center gap-3 rounded-xl border border-neutral-border bg-neutral-dark/50 px-3 py-2.5 text-left transition-colors hover:border-primary/40"
                   >
                     <FolderIcon className="size-5 shrink-0 text-primary/70" />
                     <span className="min-w-0 flex-1">
