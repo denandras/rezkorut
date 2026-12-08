@@ -13,7 +13,8 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { supabase, type Task, type TaskStatus, type Priority, type Category, COLUMNS, PRIORITY_RANK } from "@/lib/supabase";
+import { type Task, type TaskStatus, type Priority, type Category, COLUMNS, PRIORITY_RANK } from "@/lib/supabase";
+import { kanbanApi, pollTasks } from "@/lib/kanban-client";
 import { useIsMobile } from "@/lib/useIsMobile";
 import Column from "@/components/kanban/Column";
 import TaskCard from "@/components/kanban/TaskCard";
@@ -36,31 +37,20 @@ export default function KanbanBoard() {
   );
 
   const fetchTasks = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("tasks")
-      .select("*")
-      .order("sort_order", { ascending: true });
-    if (error) {
-      console.error("Fetch error:", error);
-      return;
+    try {
+      setTasks(await kanbanApi.list());
+    } catch (err) {
+      console.error("Fetch error:", err);
+    } finally {
+      setLoading(false);
     }
-    setTasks(data || []);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
     fetchTasks();
-
-    const channel = supabase
-      .channel("tasks-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
-        fetchTasks();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    // Live-ish board: poll while the tab is visible (realtime needs the
+    // browser to hold an anon key, which is exactly what we removed).
+    return pollTasks(fetchTasks);
   }, [fetchTasks]);
 
   function handleDragStart(e: DragStartEvent) {
@@ -116,12 +106,11 @@ export default function KanbanBoard() {
       update.completed_at = null;
     }
 
-    const { error } = await supabase
-      .from("tasks")
-      .update(update)
-      .eq("id", id);
-
-    if (error) console.error("Update error:", error);
+    try {
+      await kanbanApi.update(id, update as Partial<Task>);
+    } catch (error) {
+      console.error("Update error:", error);
+    }
   }
 
   async function handleCreate(data: Partial<Task>) {
@@ -129,18 +118,21 @@ export default function KanbanBoard() {
     const maxSort = tasks
       .filter((t) => t.state === initialState)
       .reduce((max, t) => Math.max(max, t.sort_order), 0);
-    const { error } = await supabase.from("tasks").insert({
-      title: data.title,
-      description: data.description || "",
-      state: initialState,
-      sort_order: maxSort + 1,
-      priority: data.priority || "medium",
-      category: data.category || "general",
-      assignee_name: data.assignee_name || "",
-      due_date: data.due_date || null,
-      project_id: null,
-    });
-    if (error) console.error("Create error:", error);
+    try {
+      await kanbanApi.create({
+        title: data.title,
+        description: data.description || "",
+        state: initialState,
+        sort_order: maxSort + 1,
+        priority: data.priority || "medium",
+        category: data.category || "general",
+        assignee_name: data.assignee_name || "",
+        due_date: data.due_date || null,
+        project_id: null,
+      });
+    } catch (error) {
+      console.error("Create error:", error);
+    }
     setShowForm(false);
   }
 
@@ -157,8 +149,11 @@ export default function KanbanBoard() {
         updateData.completed_at = null;
       }
     }
-    const { error } = await supabase.from("tasks").update(updateData).eq("id", id);
-    if (error) console.error("Update error:", error);
+    try {
+      await kanbanApi.update(id, updateData);
+    } catch (error) {
+      console.error("Update error:", error);
+    }
     setEditingTask(null);
   }
 
@@ -166,8 +161,9 @@ export default function KanbanBoard() {
     if (!confirm("Biztosan törlöd ezt a feladatot?")) return;
     // Optimistic: remove from UI immediately
     setTasks((prev) => prev.filter((t) => t.id !== id));
-    const { error } = await supabase.from("tasks").delete().eq("id", id);
-    if (error) {
+    try {
+      await kanbanApi.remove(id);
+    } catch (error) {
       console.error("Delete error:", error);
       // Re-fetch to restore on failure
       fetchTasks();
@@ -180,12 +176,13 @@ export default function KanbanBoard() {
     if (doneTasks.length === 0 || archivingAll) return;
     if (!confirm(`Biztosan archiválod az összes kész feladatot (${doneTasks.length} db)?`)) return;
     setArchivingAll(true);
-    const { error } = await supabase
-      .from("tasks")
-      .update({ state: "archived" })
-      .in("id", doneTasks.map((t) => t.id));
-    if (error) console.error("Archive-all error:", error);
+    try {
+      await kanbanApi.archiveDone();
+    } catch (error) {
+      console.error("Archive-all error:", error);
+    }
     setArchivingAll(false);
+    fetchTasks();
   }
 
   const filteredTasks = (() => {

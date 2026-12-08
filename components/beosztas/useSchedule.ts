@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { schedApi } from "@/lib/beosztas-client";
 import type { CellState, SlotTime } from "@/components/beosztas/state";
 import { SLOT_TIMES as DEFAULT_SLOTS, makeSlot, nextState as cycleNextState, prevState as cyclePrevState } from "@/components/beosztas/state";
 import {
@@ -147,13 +147,13 @@ export function useSchedule(): ScheduleData {
   /* ---------- fetch ---------- */
 
   const fetchPeople = useCallback(async () => {
-    const { data, error: e } = await supabase.from("sched_people").select("*").order("sort_order", { ascending: true });
+    const { data, error: e } = await schedApi.people();
     if (e) { setError(e.message); return; }
     setPeople((data ?? []) as SchedPerson[]);
   }, []);
 
   const fetchMarks = useCallback(async () => {
-    const { data, error: e } = await supabase.from("sched_marks").select("*");
+    const { data, error: e } = await schedApi.marks();
     if (e) { setError(e.message); return; }
     const next = new Map<string, CellState>();
     for (const r of (data ?? []) as SchedMark[]) next.set(markKey(r.person_id, r.day, r.slot), r.state);
@@ -174,7 +174,7 @@ export function useSchedule(): ScheduleData {
   }, []);
 
   const fetchSlots = useCallback(async () => {
-    const { data, error: e } = await supabase.from("sched_slots").select("slot,start_time,end_time").order("slot", { ascending: true });
+    const { data, error: e } = await schedApi.slots();
     if (e || !data?.length) return;
     const map = new Map((data as { slot: number; start_time: string; end_time: string }[]).map((r) => [r.slot, r]));
     setSlots(
@@ -186,7 +186,7 @@ export function useSchedule(): ScheduleData {
   }, []);
 
   const fetchLocks = useCallback(async () => {
-    const { data, error: e } = await supabase.from("sched_locks").select("*");
+    const { data, error: e } = await schedApi.locks();
     if (e) return;
     const now = Date.now();
     const map: Record<string, { holder: string; expires_at: string }> = {};
@@ -224,33 +224,41 @@ export function useSchedule(): ScheduleData {
     void fetchSlots();
   }, [fetchPeople, fetchMarks, fetchLocks, fetchSlots]);
 
+  /*
+   * Live updates without a browser-side Supabase client (which needed the
+   * anon key in the bundle): poll the four tables while the tab is visible.
+   * Edits are still protected the same way — marks in flight keep their local
+   * value (recentWrites), so a poll can never clobber a fresh write.
+   */
   useEffect(() => {
-    const ch = supabase
-      .channel("beosztas-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "sched_people" }, () => void fetchPeople())
-      .on("postgres_changes", { event: "*", schema: "public", table: "sched_marks" }, (payload) => {
-        const row = (payload.new ?? payload.old) as Partial<SchedMark> | null;
-        if (row?.person_id && row?.day && typeof row.slot === "number") {
-          const k = markKey(row.person_id, row.day, row.slot);
-          const started = recentWrites.current.get(k);
-          if (started !== undefined && Date.now() - started < 2500) return; // my write wins
-        }
-        void fetchMarks();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "sched_locks" }, () => void fetchLocks())
-      .on("postgres_changes", { event: "*", schema: "public", table: "sched_slots" }, () => void fetchSlots())
-      .subscribe((status) => {
-        const ok = status === "SUBSCRIBED";
-        setLive(ok);
-        // A re-subscribe after a drop (phone asleep, network switch, laptop lid)
-        // means events were missed while the socket was down: catch up from the
-        // tables instead of showing stale numbers until the next manual reload.
-        if (ok && !liveRef.current) syncNow();
-        liveRef.current = ok;
-      });
-
+    let stopped = false;
+    const poll = async () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      const res = await schedApi.marks();
+      if (stopped) return;
+      if (res.error) {
+        setLive(false);
+        return;
+      }
+      setLive(true);
+      const now = Date.now();
+      const fresh = [...recentWrites.current.values()].some((t) => now - t < 2500);
+      if (fresh) return; // my own writes are still settling; next tick picks them up
+      void fetchPeople();
+      void fetchMarks();
+      void fetchLocks();
+      void fetchSlots();
+    };
+    void poll();
+    const t = setInterval(poll, 15000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      supabase.removeChannel(ch);
+      stopped = true;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [fetchPeople, fetchMarks, fetchLocks, fetchSlots, syncNow]);
 
@@ -290,7 +298,7 @@ export function useSchedule(): ScheduleData {
 
   useEffect(() => {
     const sweep = () => {
-      void supabase.from("sched_locks").delete().lt("expires_at", new Date().toISOString());
+      void schedApi.sweepLocks();
     };
     sweep();
     const t = setInterval(sweep, 60_000);
@@ -302,14 +310,12 @@ export function useSchedule(): ScheduleData {
   const upsertLock = useCallback(async (personId: string) => {
     const expires = new Date(Date.now() + LOCK_TTL_MS).toISOString();
     setLocks((prev) => ({ ...prev, [personId]: { holder: clientId.current, expires_at: expires } }));
-    const { error: e } = await supabase
-      .from("sched_locks")
-      .upsert({ key: `${LOCK_KEY_PREFIX}${personId}`, holder: clientId.current, expires_at: expires }, { onConflict: "key" });
+    const { error: e } = await schedApi.upsertLock(`${LOCK_KEY_PREFIX}${personId}`, clientId.current, expires);
     if (e) console.error("lock upsert:", e);
   }, []);
 
   const releaseLock = useCallback(async (personId: string) => {
-    await supabase.from("sched_locks").delete().eq("key", `${LOCK_KEY_PREFIX}${personId}`).eq("holder", clientId.current);
+    await schedApi.deleteLock(`${LOCK_KEY_PREFIX}${personId}`, clientId.current);
     setLocks((prev) => {
       const copy = { ...prev };
       if (copy[personId]?.holder === clientId.current) delete copy[personId];
@@ -371,13 +377,10 @@ export function useSchedule(): ScheduleData {
       recentWrites.current.set(k, Date.now());
       let err: { message: string } | null = null;
       if (target === null) {
-        const res = await supabase.from("sched_marks").delete().eq("person_id", personId).eq("day", day).eq("slot", slot);
+        const res = await schedApi.deleteMark(personId, day, slot);
         err = res.error;
       } else {
-        const res = await supabase.from("sched_marks").upsert(
-          { person_id: personId, day, slot, state: target, updated_at: new Date().toISOString() },
-          { onConflict: "person_id,day,slot" }
-        );
+        const res = await schedApi.upsertMark(personId, day, slot, target);
         err = res.error;
       }
       if (err && isNetworkError(err)) {
@@ -454,7 +457,7 @@ export function useSchedule(): ScheduleData {
       const maxSort = people.reduce((m, p) => Math.max(m, p.sort_order), -1);
       const tempId = `tmp-${Date.now()}`;
       setPeople((prev) => [...prev, { id: tempId, name, sort_order: maxSort + 1, visible: true, created_at: new Date().toISOString() }]);
-      const { data, error: e } = await supabase.from("sched_people").insert({ name, sort_order: maxSort + 1, visible: true }).select().single();
+      const { data, error: e } = await schedApi.addPerson(name, maxSort + 1);
       if (e || !data) {
         setPeople((prev) => prev.filter((p) => p.id !== tempId));
         setError(e?.message ?? "Nem sikerült hozzáadni.");
@@ -467,19 +470,19 @@ export function useSchedule(): ScheduleData {
 
   const removePerson = useCallback(async (id: string) => {
     setPeople((prev) => prev.filter((p) => p.id !== id));
-    const { error: e } = await supabase.from("sched_people").delete().eq("id", id);
+    const { error: e } = await schedApi.deletePerson(id);
     if (e) console.error("remove person:", e);
   }, []);
 
   const setVisible = useCallback(async (id: string, visible: boolean) => {
     setPeople((prev) => prev.map((p) => (p.id === id ? { ...p, visible } : p)));
-    const { error: e } = await supabase.from("sched_people").update({ visible }).eq("id", id);
+    const { error: e } = await schedApi.updatePerson(id, { visible });
     if (e) console.error("visibility:", e);
   }, []);
 
   const renamePerson = useCallback(async (id: string, name: string) => {
     setPeople((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)));
-    const { error: e } = await supabase.from("sched_people").update({ name }).eq("id", id);
+    const { error: e } = await schedApi.updatePerson(id, { name });
     if (e) console.error("rename:", e);
   }, []);
 
@@ -493,7 +496,7 @@ export function useSchedule(): ScheduleData {
    */
   const fillUnmarked = useCallback(async (personId: string, days: string[], state: CellState) => {
     if (state === null) return 0;
-    const rows: { person_id: string; day: string; slot: number; state: string; updated_at: string }[] = [];
+    const rows: { person_id: string; day: string; slot: number; state: CellState; updated_at: string }[] = [];
     const now = new Date().toISOString();
     for (const day of days) {
       for (const slot of [0, 1, 2]) {
@@ -510,7 +513,7 @@ export function useSchedule(): ScheduleData {
     setMarks(next);
     for (const r of rows) recentWrites.current.set(markKey(r.person_id, r.day, r.slot), Date.now());
 
-    const { error: e } = await supabase.from("sched_marks").upsert(rows, { onConflict: "person_id,day,slot" });
+    const { error: e } = await schedApi.upsertMarks(rows);
     if (e) {
       if (isNetworkError(e)) {
         let ops = readOutbox();
@@ -543,26 +546,23 @@ export function useSchedule(): ScheduleData {
     }
     let removed = 0;
     for (const day of days) {
-      const { data, error: e } = await supabase
-        .from("sched_marks")
-        .delete()
-        .in("person_id", personIds)
-        .eq("day", day)
-        .select("id");
+      const { data, error: e } = await schedApi.clearMarks(personIds, [day]);
       if (e) {
         console.error("clear range:", e);
         setError(e.message);
         break;
       }
-      removed += (data ?? []).length;
+      removed += data?.removed ?? 0;
     }
     // Audit trail: a bulk delete must be reconstructible afterwards. Best-effort,
     // never blocks the operation or surfaces an error to the user.
-    void supabase
-      .from("sched_audit")
-      .insert({
-        action: "clear_range",
-        detail: { people: personIds.length, from: days[0] ?? null, to: days[days.length - 1] ?? null, days: days.length, removed },
+    void schedApi
+      .audit("clear_range", {
+        people: personIds.length,
+        from: days[0] ?? null,
+        to: days[days.length - 1] ?? null,
+        days: days.length,
+        removed,
       })
       .then(({ error: auditError }) => {
         if (auditError) console.error("audit:", auditError);
@@ -588,12 +588,7 @@ export function useSchedule(): ScheduleData {
     setSyncing(true);
     const remaining: OutboxOp[] = [...ops];
     for (const op of ops) {
-      const { error: e } = await supabase
-        .from("sched_marks")
-        .upsert(
-          { person_id: op.personId, day: op.day, slot: op.slot, state: op.state, updated_at: new Date().toISOString() },
-          { onConflict: "person_id,day,slot" }
-        );
+      const { error: e } = await schedApi.upsertMark(op.personId, op.day, op.slot, op.state);
       if (e) {
         console.error("flush:", e);
         break; // keep the rest; the next tick or the online event retries
@@ -629,9 +624,7 @@ export function useSchedule(): ScheduleData {
   const updateSlot = useCallback(async (id: 0 | 1 | 2, start: string, end: string) => {
     const prev = slots.find((s) => s.id === id);
     setSlots((cur) => cur.map((s) => (s.id === id ? makeSlot(id, start, end) : s)));
-    const { error: e } = await supabase
-      .from("sched_slots")
-      .upsert({ slot: id, start_time: start, end_time: end, updated_at: new Date().toISOString() }, { onConflict: "slot" });
+    const { error: e } = await schedApi.upsertSlot(id, start, end);
     if (e) {
       if (prev) setSlots((cur) => cur.map((s) => (s.id === id ? prev : s)));
       return "Nem sikerült menteni az időpontot.";
