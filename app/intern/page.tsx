@@ -140,6 +140,26 @@ export default async function InternPage() {
               );
             })}
           </div>
+
+          {isAdmin && (
+            <div className="mt-6 rounded-xl border border-primary/25 bg-primary/5 px-4 py-4">
+              <p className="mb-3 font-display text-sm font-semibold text-neutral-100">Számlázási adatok</p>
+              <p className="text-sm font-semibold text-neutral-100">Dénes András Szilveszter</p>
+              <p className="mb-3 text-xs text-neutral-400">egyéni vállalkozó, AAM, 25 év alatti</p>
+              <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
+                <dt className="text-neutral-500">székhely</dt>
+                <dd className="text-neutral-200">1133 Budapest, Garam u. 23. I./9.</dd>
+                <dt className="text-neutral-500">adószám</dt>
+                <dd className="font-mono text-neutral-200">90416576-1-41</dd>
+                <dt className="text-neutral-500">ny. sz.</dt>
+                <dd className="font-mono text-neutral-200">59606316</dd>
+                <dt className="text-neutral-500">számlaszám</dt>
+                <dd className="font-mono text-neutral-200">11773133-00872032</dd>
+                <dt className="text-neutral-500">közösségi adószám</dt>
+                <dd className="font-mono text-neutral-200">HU90416576</dd>
+              </dl>
+            </div>
+          )}
         </div>
       </main>
       <BottomNav active="none" />
