@@ -30,6 +30,7 @@ export const CONTRACT_FIELDS: ContractField[] = [
   { key: "szuletesi_hely", label: "Születési hely", type: "text", required: true },
   { key: "szuletesi_ido", label: "Születési idő", type: "date", required: true },
   { key: "allampolgarsag", label: "Állampolgárság", type: "text", placeholder: "magyar" },
+  { key: "cipo_meret", label: "Cipőméret", type: "text", placeholder: "42" },
   { key: "adoazonosito", label: "Adóazonosító jel", type: "text", required: true, placeholder: "8 123456 1 23" },
   { key: "okmany_szam", label: "Személyi igazolvány száma", type: "text" },
   { key: "lakcim", label: "Lakcím", type: "text", required: true, wide: true, placeholder: "1234 Város, Utca neve 12." },
