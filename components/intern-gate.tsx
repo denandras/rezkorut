@@ -45,9 +45,6 @@ export default function InternGate({
         >
           Belépés Google-fiókkal
         </button>
-        <p className="mt-4 text-center text-xs text-neutral-500">
-          Csak engedélyezett e-mail címmel működik. Ha nem enged be, szólj Dénesnek.
-        </p>
       </div>
     </div>
   );
