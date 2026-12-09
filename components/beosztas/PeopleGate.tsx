@@ -106,7 +106,10 @@ export default function PeopleGate({
                 </div>
               )}
               {meter && band === "no" && (
-                <span aria-hidden="true" className="rk-alert-rail pointer-events-none absolute inset-y-0 left-0 w-[3px]" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <div className="rk-fill rk-fill-no" />
+                  <span className="rk-sheen rk-sheen-no" />
+                </div>
               )}
 
               {editing ? (
