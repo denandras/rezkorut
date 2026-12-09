@@ -6,11 +6,35 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * the client bundle.
  *
  * Shape: `<payloadB64url>.<hmacB64url>` where the payload is
- * `{ exp: <epoch seconds> }` and the HMAC key is INTERN_SESSION_SECRET
+ * `{ v, exp, email?, role?, pid? }` and the HMAC key is INTERN_SESSION_SECRET
  * (server-only env var, NEVER NEXT_PUBLIC_*).
+ *
+ * Two kinds of session mint the same cookie:
+ *   - the shared intern password → no identity, full access (as before)
+ *   - Google sign-in             → v2 payload with the verified email, the
+ *                                  role from `intern_users`, and the linked
+ *                                  Próbarend person id
+ * A token without `v` is a pre-role token and keeps today's behaviour
+ * (role "admin", email null), so cutting over never logs anyone out.
  */
 
 export const INTERN_COOKIE = "rezkorut-intern-auth";
+
+export type InternRole = "admin" | "member";
+
+export interface InternIdentity {
+  email: string | null;
+  role: InternRole;
+  personId: string | null;
+  /** True for the shared-password session and for pre-role cookies. */
+  legacy: boolean;
+}
+
+export interface InternSessionInput {
+  email?: string | null;
+  role?: InternRole;
+  personId?: string | null;
+}
 
 /** End of the current calendar year, 23:59:59 UTC — the annual reset. */
 export function yearEndEpochSeconds(now = Date.now()): number {
@@ -30,36 +54,68 @@ function sign(payload: string): string {
   return createHmac("sha256", getSecret()).update(payload).digest("base64url");
 }
 
-/** Mint a session token valid until the end of the current year. */
-export function createInternSession(): { token: string; expires: Date } {
+/**
+ * Mint a session token valid until the end of the current year. Called with no
+ * argument it produces exactly the old password-login token (no identity).
+ */
+export function createInternSession(user?: InternSessionInput): { token: string; expires: Date } {
   const exp = yearEndEpochSeconds();
-  const payload = Buffer.from(JSON.stringify({ exp }), "utf8").toString("base64url");
+  const body: Record<string, unknown> = { exp };
+  if (user) {
+    body.v = 2;
+    body.email = user.email ? user.email.toLowerCase() : null;
+    body.role = user.role ?? "member";
+    body.pid = user.personId ?? null;
+  }
+  const payload = Buffer.from(JSON.stringify(body), "utf8").toString("base64url");
   return { token: `${payload}.${sign(payload)}`, expires: new Date(exp * 1000) };
 }
 
 /** Verify signature + expiry. Returns true only for a token this server minted. */
 export function verifyInternSession(token: string | undefined | null): boolean {
-  if (!token) return false;
+  return readInternSession(token) !== null;
+}
+
+/**
+ * Verify the token and return the identity it carries. Pre-role tokens (and
+ * the password session) come back as `{ role: "admin", legacy: true }` — the
+ * access they had before roles existed.
+ */
+export function readInternSession(token: string | undefined | null): InternIdentity | null {
+  if (!token) return null;
   const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, mac] = parts;
 
   let expected: string;
   try {
     expected = sign(payload);
   } catch {
-    return false; // secret missing → fail closed
+    return null; // secret missing → fail closed
   }
 
   const a = Buffer.from(mac);
   const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
 
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: unknown };
-    return typeof data.exp === "number" && data.exp > Math.floor(Date.now() / 1000);
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      v?: unknown;
+      exp?: unknown;
+      email?: unknown;
+      role?: unknown;
+      pid?: unknown;
+    };
+    if (typeof data.exp !== "number" || data.exp <= Math.floor(Date.now() / 1000)) return null;
+
+    return {
+      email: typeof data.email === "string" && data.email.includes("@") ? data.email.toLowerCase() : null,
+      role: data.role === "member" ? "member" : "admin",
+      personId: typeof data.pid === "string" && data.pid ? data.pid : null,
+      legacy: typeof data.v !== "number",
+    };
   } catch {
-    return false;
+    return null;
   }
 }
 
