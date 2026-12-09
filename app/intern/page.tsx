@@ -9,18 +9,27 @@ import {
   IconSchedule,
   IconScore,
   IconTicket,
+  IconUsers,
   IconWaveform,
 } from "@/components/icons";
-import { hasInternCookie } from "@/lib/intern-ssr";
+import { getInternIdentity } from "@/lib/intern-server-auth";
 
 export const dynamic = "force-dynamic";
 
 /**
- * /intern — the intern hub. Same gate as every intern page (the intern
- * password + cookie), but the link list is server-rendered so the cards are
- * in the response HTML; the „Koncertek” ticketing dashboard sits last.
+ * /intern — the intern hub. Same gate as every intern page, but the link list
+ * is server-rendered and filtered by the role in the session cookie: members
+ * never receive the "Koncertek" card in the HTML at all.
  */
-const links = [
+type InternLink = {
+  title: string;
+  description: string;
+  href: string;
+  icon: (props: { className?: string }) => React.ReactElement;
+  adminOnly?: boolean;
+};
+
+const links: InternLink[] = [
   {
     title: "Kanban",
     description: "Feladatkezelő – kották, próbák, koncertek",
@@ -64,25 +73,41 @@ const links = [
     icon: IconInfo,
   },
   {
+    title: "Adatok szerződéshez",
+    description: "Saját adataid – név, cím, adószám, bankszámla",
+    href: "/intern/adatok",
+    icon: IconUsers,
+  },
+  {
     title: "Koncertek",
     description: "Jegyek, eladások, beléptetés",
     href: "/intern/koncertek",
     icon: IconTicket,
+    adminOnly: true,
   },
 ];
 
 export default async function InternPage() {
-  if (!(await hasInternCookie())) {
+  const identity = await getInternIdentity();
+  if (!identity) {
     return <InternGate />;
   }
+
+  const isAdmin = identity.role === "admin";
+  const visibleLinks = links.filter((link) => !link.adminOnly || isAdmin);
 
   return (
     <div className="min-h-screen bg-background-dark">
       <main className="px-4 pb-24 pt-12 md:flex md:min-h-screen md:items-center md:justify-center md:pt-0">
         <div className="mx-auto w-full max-w-md md:max-w-sm">
           <InternTitle />
+          {identity.email && (
+            <p className="mb-4 text-center text-xs text-neutral-500">
+              {identity.email} · {isAdmin ? "admin" : "tag"}
+            </p>
+          )}
           <div className="flex flex-col gap-3">
-            {links.map((link) => {
+            {visibleLinks.map((link) => {
               const isInternal = link.href.startsWith("/");
               const Icon = link.icon;
               return (

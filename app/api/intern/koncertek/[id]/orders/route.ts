@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getConcert, getTicketDb, listOrders, listTicketsForOrder, type RkOrder, type RkTicket } from "@/lib/ticket-db";
-import { INTERN_COOKIE, verifyInternSession } from "@/lib/intern-session";
+import { INTERN_COOKIE, readInternSession } from "@/lib/intern-session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 type RouteContext = { params: Promise<{ id: string }> };
 
 function isIntern(req: NextRequest): boolean {
-  return verifyInternSession(req.cookies.get(INTERN_COOKIE)?.value);
+  return readInternSession(req.cookies.get(INTERN_COOKIE)?.value)?.role === "admin";
 }
 
 export type OrderWithTickets = RkOrder & { tickets: RkTicket[] };
