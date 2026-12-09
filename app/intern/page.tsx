@@ -98,7 +98,7 @@ export default async function InternPage() {
 
   return (
     <div className="min-h-screen bg-background-dark">
-      <main className="px-4 pb-24 pt-12 md:flex md:min-h-screen md:items-center md:justify-center md:pt-0">
+      <main className="px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-16 md:flex md:min-h-screen md:items-center md:justify-center md:py-20">
         <div className="mx-auto w-full max-w-md md:max-w-sm">
           <InternTitle />
           {identity.email && (
