@@ -178,8 +178,11 @@ export default function RolunkPage() {
         </div>
       </main>
 
-      <div className="pb-24 pt-4 text-center">
-        <a href="/intern" className="text-xs text-neutral-600 hover:text-neutral-400 transition-colors">
+      <div className="mt-2 flex justify-center pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6">
+        <a
+          href="/intern"
+          className="inline-flex min-h-11 items-center rounded-full border border-primary/45 px-6 text-[11px] font-semibold tracking-[0.18em] text-ink-muted uppercase transition-colors duration-200 hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark focus-visible:outline-none"
+        >
           Intern
         </a>
       </div>
