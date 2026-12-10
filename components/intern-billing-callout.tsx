@@ -12,6 +12,7 @@ import { useState } from "react";
  */
 
 const FIELDS: { label: string; value: string }[] = [
+  { label: "születési idő", value: "2003. 02. 12." },
   { label: "székhely", value: "1133 Budapest, Garam u. 23. I./9." },
   { label: "adószám", value: "90416576-1-41" },
   { label: "ny. sz.", value: "59606316" },
@@ -21,7 +22,7 @@ const FIELDS: { label: string; value: string }[] = [
 
 const COPY_TEXT = [
   "Dénes András Szilveszter",
-  "egyéni vállalkozó, AAM, 25 év alatti",
+  "egyéni vállalkozó, AAM",
   ...FIELDS.map((f) => `${f.label}: ${f.value}`),
 ].join("\n");
 
@@ -61,7 +62,7 @@ export default function InternBillingCallout() {
         </button>
       </div>
       <p className="text-sm font-semibold text-neutral-100">Dénes András Szilveszter</p>
-      <p className="mb-3 text-xs text-neutral-400">egyéni vállalkozó, AAM, 25 év alatti</p>
+      <p className="mb-3 text-xs text-neutral-400">egyéni vállalkozó, AAM</p>
       <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
         {FIELDS.map((field) => (
           <div key={field.label} className="contents">
