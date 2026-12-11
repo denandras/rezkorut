@@ -11,11 +11,15 @@ export const metadata: Metadata = {
     title: "Események – Réz körút",
     description: "A Réz körút rézfúvós szeptett koncertjei és fellépései.",
     url: "https://rezkorut.hu/esemenyek",
+    // A page openGraph block replaces the layout's, images included: without this
+    // the shared link has no picture at all.
+    images: [{ url: "/hero.jpg", width: 2048, height: 1365, alt: "Réz körút – események" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Események – Réz körút",
     description: "A Réz körút rézfúvós szeptett koncertjei és fellépései.",
+    images: ["/hero.jpg"],
   },
 };
 

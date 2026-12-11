@@ -12,11 +12,14 @@ export const metadata: Metadata = {
     title: "Média – Réz körút",
     description: "A Réz körút rézfúvós szeptett fotógalériája.",
     url: "https://rezkorut.hu/media",
+    // Page-level openGraph replaces the layout's — restate the site image here.
+    images: [{ url: "/hero.jpg", width: 2048, height: 1365, alt: "Réz körút – média" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Média – Réz körút",
     description: "A Réz körút rézfúvós szeptett fotógalériája.",
+    images: ["/hero.jpg"],
   },
 };
 

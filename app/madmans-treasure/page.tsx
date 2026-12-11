@@ -17,11 +17,13 @@ export const metadata: Metadata = {
     description: "Szabó Benedek Madman's Treasure című műve rézfúvós szeptettünk előadásában – az elhunyt zeneszerzőnek szóló tisztelgés.",
     url: "https://rezkorut.hu/madmans-treasure",
     type: "music.album",
+    images: [{ url: "/hero.jpg", width: 2048, height: 1365, alt: "Szabó Benedek – Madman's Treasure" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Szabó Benedek – Madman's Treasure",
     description: "Szabó Benedek Madman's Treasure című műve rézfúvós szeptettünk előadásában – az elhunyt zeneszerzőnek szóló tisztelgés.",
+    images: ["/hero.jpg"],
   },
 };
 

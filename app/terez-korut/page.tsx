@@ -17,11 +17,13 @@ export const metadata: Metadata = {
     description: "Egy játékos, szatirikus utazás Budapest 4–6-os villamosának vonalán rézfúvós szeptettünktől.",
     url: "https://rezkorut.hu/terez-korut",
     type: "music.album",
+    images: [{ url: "/hero.jpg", width: 2048, height: 1365, alt: "Szabó Benedek – (Te)Réz körút" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Szabó Benedek – (Te)Réz körút",
     description: "Egy játékos, szatirikus utazás Budapest 4–6-os villamosának vonalán rézfúvós szeptettünktől.",
+    images: ["/hero.jpg"],
   },
 };
 
