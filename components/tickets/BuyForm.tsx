@@ -40,7 +40,7 @@ function formatHuf(amount: number): string {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2.5 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary";
+  "w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2.5 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary";
 const labelClass = "block text-xs text-neutral-400 mb-1";
 
 function StepperButton({
@@ -303,7 +303,7 @@ export default function BuyForm({
                       <p className="mt-1 text-sm text-neutral-300">
                         {formatHuf(type.price_huf)} Ft
                         {type.remaining !== null && (
-                          <span className="text-neutral-500">
+                          <span className="text-ink-muted">
                             {" · "}
                             {soldOut ? "Elfogyott" : `Még ${type.remaining} db`}
                           </span>
@@ -536,7 +536,7 @@ export default function BuyForm({
             >
               {submitting ? "Fizetés indítása…" : "Tovább a fizetéshez"}
             </button>
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-ink-muted">
               A fizetés a Stripe biztonságos oldalán zajlik. A jegyek a fizetés után
               e-mailben érkeznek.
             </p>
@@ -582,7 +582,7 @@ export default function BuyForm({
                       <p className="mt-1 text-sm text-neutral-300">
                         Ingyenes
                         {type.remaining !== null && (
-                          <span className="text-neutral-500">
+                          <span className="text-ink-muted">
                             {" · "}
                             {soldOut ? "Elfogyott" : `Még ${type.remaining} db`}
                           </span>
@@ -713,7 +713,7 @@ export default function BuyForm({
             </div>
           )}
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-muted">
             Az ingyenes jegy azonnal kiállításra kerül, és a megadott e-mail-címre
             érkezik a QR-kóddal együtt. Ingyenes jegyről számla nem készül.
           </p>

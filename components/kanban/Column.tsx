@@ -44,7 +44,7 @@ export default function Column({
         />
       ))}
       {tasks.length === 0 && (
-        <p className="text-center text-xs text-neutral-600 py-8">
+        <p className="text-center text-xs text-ink-faint py-8">
           Üres
         </p>
       )}
@@ -70,13 +70,13 @@ export default function Column({
           {column.label}
         </span>
       )}
-      <span className="text-xs text-neutral-500">{tasks.length}</span>
+      <span className="text-xs text-ink-muted">{tasks.length}</span>
       {isBoxColumn && !collapsed && (
         <button
           type="button"
           onClick={onToggle}
           aria-label="Összecsukás"
-          className="ml-auto rounded p-1 text-neutral-500 transition-colors hover:text-neutral-200"
+          className="ml-auto rounded p-1 text-ink-muted transition-colors hover:text-neutral-200"
         >
           <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M6 18L18 6" />
@@ -104,7 +104,7 @@ export default function Column({
           }`}
         >
           <svg
-            className="size-6 text-neutral-500"
+            className="size-6 text-ink-muted"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -112,7 +112,7 @@ export default function Column({
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" />
           </svg>
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-ink-muted">
             Feladatok elrejtve — kattints a megnyitáshoz
           </span>
         </button>

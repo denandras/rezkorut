@@ -107,7 +107,7 @@ export default async function JegyPage({ params }: PageProps) {
           )}
           <div className="mt-4 space-y-2">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs uppercase tracking-wider text-neutral-500">
+              <span className="text-xs uppercase tracking-wider text-ink-muted">
                 Jegytípus
               </span>
               <span className="text-sm font-semibold text-neutral-100">
@@ -115,7 +115,7 @@ export default async function JegyPage({ params }: PageProps) {
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs uppercase tracking-wider text-neutral-500">
+              <span className="text-xs uppercase tracking-wider text-ink-muted">
                 Jegykód
               </span>
               <span className="font-mono text-base font-bold tracking-[0.2em] text-neutral-100">
@@ -124,7 +124,7 @@ export default async function JegyPage({ params }: PageProps) {
             </div>
           </div>
           {ticket.used_at && (
-            <p className="mt-3 text-xs text-neutral-500">
+            <p className="mt-3 text-xs text-ink-muted">
               Beléptetve: {formatTimestampHu(ticket.used_at)}
             </p>
           )}
@@ -134,7 +134,7 @@ export default async function JegyPage({ params }: PageProps) {
           {intern && concert && ticket.status === "valid" && concert.status !== "closed" ? (
             <BeleptetesButton concertId={concert.concert_id} code={ticket.code} />
           ) : (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-ink-muted">
               A jegyet a koncertre belépéskor, a QR-kód alapján ellenőrzik.
             </p>
           )}

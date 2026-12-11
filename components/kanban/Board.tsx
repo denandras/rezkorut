@@ -213,7 +213,7 @@ export default function KanbanBoard() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-neutral-500">
+      <div className="flex items-center justify-center py-20 text-ink-muted">
         <p className="text-sm">Betöltés…</p>
       </div>
     );
@@ -265,7 +265,7 @@ export default function KanbanBoard() {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Keresés névre vagy címre…"
-          className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary"
+          className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary"
         />
       </div>
 

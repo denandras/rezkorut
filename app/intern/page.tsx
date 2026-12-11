@@ -103,7 +103,7 @@ export default async function InternPage() {
         <div className="mx-auto w-full max-w-md md:max-w-sm">
           <InternTitle />
           {identity.email && (
-            <p className="mb-4 text-center text-xs text-neutral-500">
+            <p className="mb-4 text-center text-xs text-ink-muted">
               {identity.email} · {isAdmin ? "admin" : "tag"}
             </p>
           )}
@@ -128,7 +128,7 @@ export default async function InternPage() {
                     <span className="mt-0.5 text-xs text-neutral-400">{link.description}</span>
                   </span>
                   <svg
-                    className="ml-1 size-4 shrink-0 text-neutral-600 transition-colors group-hover:text-primary/70"
+                    className="ml-1 size-4 shrink-0 text-ink-faint transition-colors group-hover:text-primary/70"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

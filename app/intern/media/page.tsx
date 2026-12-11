@@ -146,7 +146,7 @@ export default function MediaBrowserPage() {
           {currentFolder && (
             <button
               onClick={goBack}
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-primary transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-primary transition-colors"
             >
               <IconChevronLeft className="size-3.5" />
               Vissza a mappákhoz
@@ -154,7 +154,7 @@ export default function MediaBrowserPage() {
           )}
           <a
             href="/intern"
-            className={`inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-primary transition-colors ${currentFolder ? "ml-auto" : ""}`}
+            className={`inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-primary transition-colors ${currentFolder ? "ml-auto" : ""}`}
           >
             <IconChevronLeft className="size-3.5" />
             Vissza az internhez
@@ -167,7 +167,7 @@ export default function MediaBrowserPage() {
             {currentFolder ?? "Felvételek"}
           </h2>
           {!currentFolder && (
-            <p className="mt-0.5 text-xs text-neutral-500">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Réz körút felvételek a médiatárból
             </p>
           )}
@@ -175,7 +175,7 @@ export default function MediaBrowserPage() {
 
         {/* Loading */}
         {loading && (
-          <div className="flex items-center justify-center py-16 text-neutral-500">
+          <div className="flex items-center justify-center py-16 text-ink-muted">
             <p className="text-sm">Betöltés…</p>
           </div>
         )}
@@ -191,7 +191,7 @@ export default function MediaBrowserPage() {
         {!loading && !loadError && !currentFolder && (
           <ul className="flex flex-col gap-1.5">
             {folders.length === 0 && (
-              <li className="py-8 text-center text-[13px] text-neutral-600">Nincsenek felvételek.</li>
+              <li className="py-8 text-center text-[13px] text-ink-faint">Nincsenek felvételek.</li>
             )}
             {folders.map((folder) => (
               <li key={folder}>
@@ -205,7 +205,7 @@ export default function MediaBrowserPage() {
                   <span className="line-clamp-2 min-w-0 flex-1 text-[14px] font-medium leading-snug text-neutral-100">
                     {folder}
                   </span>
-                  <IconChevronRight className="size-4 shrink-0 text-neutral-600" />
+                  <IconChevronRight className="size-4 shrink-0 text-ink-faint" />
                 </button>
               </li>
             ))}
@@ -216,7 +216,7 @@ export default function MediaBrowserPage() {
         {!loading && !loadError && currentFolder && (
           <div className="flex flex-col gap-2">
             {files.length === 0 && (
-              <p className="text-center text-sm text-neutral-600 py-8">
+              <p className="text-center text-sm text-ink-faint py-8">
                 Nincsenek fájlok ebben a mappában.
               </p>
             )}
@@ -238,7 +238,7 @@ export default function MediaBrowserPage() {
                   >
                     {file.name}
                   </button>
-                  <span className="text-[11.5px] text-neutral-500">
+                  <span className="text-[11.5px] text-ink-muted">
                     {formatSize(file.size)} · {file.contentType}
                   </span>
                 </div>
@@ -305,7 +305,7 @@ export default function MediaBrowserPage() {
                 className="w-full max-h-[70vh] rounded-lg"
               />
             )}
-            <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">
+            <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
               <span>{formatSize(playingFile.size)}</span>
               <a
                 href={playingFile.downloadUrl}

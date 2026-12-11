@@ -89,7 +89,7 @@ export default function ConcertList({
                   </a>
                 )
               ) : (
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-ink-muted">
                   A koncertnek még nincs azonosítója – szerkesztéssel kaphat egyet.
                 </span>
               )}

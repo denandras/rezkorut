@@ -128,13 +128,13 @@ function Tile({
                 />
               </>
             ) : file.kind === "video" ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#0f2a1a] text-neutral-500">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#0f2a1a] text-ink-muted">
                 <IconFilm className="size-8" />
               </div>
             ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0f2a1a] text-neutral-600">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[#0f2a1a] text-ink-faint">
                 <IconImagePlaceholder className="size-7" />
-                <span className="text-[10px] uppercase tracking-wider text-neutral-500">
+                <span className="text-[10px] uppercase tracking-wider text-ink-muted">
                   {file.name.split(".").pop() ?? "fájl"}
                 </span>
               </div>
@@ -276,7 +276,7 @@ export default function KepekGallery({ files }: { files: KepekFile[] }) {
               <p className="truncate text-sm font-medium text-neutral-100">
                 {active.name}
               </p>
-              <p className="text-[11px] text-neutral-500">
+              <p className="text-[11px] text-ink-muted">
                 {formatSize(active.size)} · {openIndex! + 1} / {files.length}
               </p>
             </div>
@@ -337,9 +337,9 @@ export default function KepekGallery({ files }: { files: KepekFile[] }) {
               />
             ) : (
               <div className="flex max-w-md flex-col items-center gap-3 rounded-xl border border-neutral-border bg-neutral-dark/70 px-6 py-10 text-center">
-                <IconImagePlaceholder className="size-10 text-neutral-600" />
+                <IconImagePlaceholder className="size-10 text-ink-faint" />
                 <p className="text-sm text-neutral-200">{active.name}</p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-muted">
                   {active.name.split(".").pop()?.toUpperCase()} – böngészőben nem
                   jeleníthető meg. {formatSize(active.size)}
                 </p>

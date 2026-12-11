@@ -42,7 +42,7 @@ type Row = {
 };
 
 const inputClass =
-  "w-full min-w-0 rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary";
+  "w-full min-w-0 rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary";
 const cellLabelClass = "block text-[11px] text-neutral-400 mb-1";
 
 function rowFromType(type: ApiTicketType): Row {
@@ -238,7 +238,7 @@ export default function TicketTypeEditor({
                       placeholder="4000"
                       className={inputClass}
                     />
-                    <p className="mt-1 text-[10px] text-neutral-500">
+                    <p className="mt-1 text-[10px] text-ink-muted">
                       0 forint = ingyenes jegy
                     </p>
                   </div>
@@ -417,7 +417,7 @@ export default function TicketTypeEditor({
       >
         {submitting ? "Mentés…" : "Mentés"}
       </button>
-      <p className="mt-2 text-xs text-neutral-500">
+      <p className="mt-2 text-xs text-ink-muted">
         Az elvitt jegytípus kikapcsolva marad a listában (a rendelések miatt nem törölhető).
       </p>
     </form>

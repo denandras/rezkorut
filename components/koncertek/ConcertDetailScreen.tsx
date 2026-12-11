@@ -138,7 +138,7 @@ export default function ConcertDetailScreen({
         <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-4">
           <a
             href="/intern/koncertek"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-primary"
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -201,7 +201,7 @@ export default function ConcertDetailScreen({
         <div className="mb-2 flex items-center justify-between gap-2">
           <a
             href="/intern/koncertek"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-primary"
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -244,7 +244,7 @@ export default function ConcertDetailScreen({
               {showForm ? "Szerkesztés bezárása" : "Szerkesztés"}
             </button>
             {concert.program && concert.program.length > 0 && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-ink-muted">
                 Műsor: {concert.program.length} tétel
               </p>
             )}
@@ -302,7 +302,7 @@ export default function ConcertDetailScreen({
               >
                 Jegyértékesítés leállítása
               </button>
-              <p className="mt-2 text-xs text-neutral-500">
+              <p className="mt-2 text-xs text-ink-muted">
                 A leállítás után a jegyek nem vásárolhatók meg; a meglévő rendelések megmaradnak.
               </p>
             </div>
@@ -399,7 +399,7 @@ export default function ConcertDetailScreen({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-base font-bold text-neutral-100">Rendelések</h3>
             {orders !== null && (
-              <p className="text-xs text-neutral-500">{orders.length} db</p>
+              <p className="text-xs text-ink-muted">{orders.length} db</p>
             )}
           </div>
           <div className="mt-3">

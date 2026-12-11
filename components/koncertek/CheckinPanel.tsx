@@ -249,7 +249,7 @@ export default function CheckinPanel({
       <div className="rounded-xl border border-neutral-border bg-neutral-dark/60 px-4 py-3">
         <p className="text-xs uppercase tracking-wider text-neutral-400">Beléptetve</p>
         <p className="mt-0.5 text-2xl font-bold tabular-nums text-neutral-100">
-          {counts.used} <span className="text-neutral-500">/ {counts.sold} eladott</span>
+          {counts.used} <span className="text-ink-muted">/ {counts.sold} eladott</span>
         </p>
       </div>
 
@@ -279,7 +279,7 @@ export default function CheckinPanel({
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
-          className={`mt-2 w-full rounded-xl border border-neutral-border bg-charcoal px-4 py-4 text-center text-2xl font-bold uppercase tracking-[0.25em] text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary ${
+          className={`mt-2 w-full rounded-xl border border-neutral-border bg-charcoal px-4 py-4 text-center text-2xl font-bold uppercase tracking-[0.25em] text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary ${
             submitting ? "opacity-70" : ""
           }`}
         />

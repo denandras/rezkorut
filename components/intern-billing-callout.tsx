@@ -66,7 +66,7 @@ export default function InternBillingCallout() {
       <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
         {FIELDS.map((field) => (
           <div key={field.label} className="contents">
-            <dt className="text-neutral-500">{field.label}</dt>
+            <dt className="text-ink-muted">{field.label}</dt>
             <dd className="font-mono text-neutral-200">{field.value}</dd>
           </div>
         ))}

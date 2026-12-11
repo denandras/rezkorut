@@ -104,7 +104,7 @@ export default async function KoszonjukPage({ searchParams }: PageProps) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-xs text-neutral-500">
+              <p className="mt-6 text-xs text-ink-muted">
                 {free
                   ? "Ingyenes igénylés – fizetendő összeg 0 forint. A"
                   : `Fizetendő összeg: ${formatHuf(result.order.amount_huf)} Ft. A`}

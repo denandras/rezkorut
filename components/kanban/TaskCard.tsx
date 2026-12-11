@@ -108,7 +108,7 @@ export default function TaskCard({
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center gap-2 text-[10px] text-neutral-500">
+        <div className="flex flex-wrap items-center gap-2 text-[10px] text-ink-muted">
           {task.assignee_name && <span>{task.assignee_name}</span>}
           {dueDate && (
             <span className={isOverdue ? "text-red-400" : ""}>
@@ -126,7 +126,7 @@ export default function TaskCard({
             onClick={() => onDelete()}
             title="Törlés"
             aria-label="Törlés"
-            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-red-400/10 hover:text-red-400"
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-red-400/10 hover:text-red-400"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

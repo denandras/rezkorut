@@ -105,7 +105,7 @@ export default function MadmansTreasurePage() {
             <p>
               Ez a három tételes mű &ndash; melynek címe magyarul &ldquo;az őrült ember kincse&rdquo; &ndash; egy belső feszültségekkel küzdő ember igyekezetét ábrázolja, ahogy a merő káosz közepette próbálja megőrizni a maradék ép elméjét és moralitását.&rdquo;
             </p>
-            <footer className="mt-2 text-sm text-neutral-500">&mdash; Szabó Benedek</footer>
+            <footer className="mt-2 text-sm text-ink-muted">&mdash; Szabó Benedek</footer>
           </blockquote>
 
           {/* YouTube embed */}
@@ -139,7 +139,7 @@ export default function MadmansTreasurePage() {
           </div>
 
           {/* Credits */}
-          <p className="mt-8 text-center text-xs text-neutral-500">
+          <p className="mt-8 text-center text-xs text-ink-muted">
             A hangfelvételt Kincses Péter, Gorszki Dániel, Dénes András készítették.
           </p>
         </div>

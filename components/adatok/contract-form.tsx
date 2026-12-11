@@ -78,7 +78,7 @@ export default function ContractForm({
           <label key={field.key} className={field.wide ? "sm:col-span-2" : undefined}>
             <span className="mb-1 block text-xs text-neutral-400">
               {field.label}
-              {field.required && <span className="text-neutral-500"> *</span>}
+              {field.required && <span className="text-ink-muted"> *</span>}
             </span>
             <input
               type={field.type}
@@ -86,7 +86,7 @@ export default function ContractForm({
               placeholder={field.placeholder}
               disabled={!canEdit}
               onChange={(e) => change(field.key, e.target.value)}
-              className="w-full rounded-lg border border-neutral-border bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary disabled:opacity-60"
+              className="w-full rounded-lg border border-neutral-border bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary disabled:opacity-60"
             />
           </label>
         ))}
@@ -104,12 +104,12 @@ export default function ContractForm({
           </button>
         )}
         {saved && <span className="text-xs text-emerald-400">Mentve: {saved}</span>}
-        {dirty && !saved && <span className="text-xs text-neutral-500">Nem mentett változás</span>}
+        {dirty && !saved && <span className="text-xs text-ink-muted">Nem mentett változás</span>}
         {error && <span className="text-xs text-amber-400">{error}</span>}
       </div>
 
       {updatedAt && (
-        <p className="mt-3 text-[11px] text-neutral-500">
+        <p className="mt-3 text-[11px] text-ink-muted">
           Utolsó módosítás: {new Date(updatedAt).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" })}
           {updatedBy ? ` — ${updatedBy}` : ""}
         </p>

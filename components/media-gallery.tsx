@@ -105,7 +105,7 @@ export default function MediaGallery({
                 <div className="relative w-full" style={{ aspectRatio: ratio }}>
                   {hasFailed ? (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-sm text-neutral-500">Nem sikerült betölteni.</p>
+                      <p className="text-sm text-ink-muted">Nem sikerült betölteni.</p>
                     </div>
                   ) : (
                     <img

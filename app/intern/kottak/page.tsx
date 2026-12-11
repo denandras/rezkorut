@@ -123,20 +123,20 @@ export default function KottakPage() {
         <div className="mb-4 flex items-center justify-between gap-3">
           <a
             href="/intern"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-primary"
           >
             <svg className="size-3.5 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
             Intern
           </a>
-          <span className="text-[11px] uppercase tracking-[0.18em] text-neutral-600">
+          <span className="text-[11px] uppercase tracking-[0.18em] text-ink-faint">
             Kották
           </span>
         </div>
 
         {/* Breadcrumbs */}
-        <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-neutral-500">
+        <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-ink-muted">
           <button
             type="button"
             onClick={() => navigate("")}
@@ -168,7 +168,7 @@ export default function KottakPage() {
               {path ? breadcrumbs[breadcrumbs.length - 1]?.name ?? path : "Kották"}
             </h1>
             {listing && (
-              <p className="mt-0.5 text-xs text-neutral-500">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Réz körút szeptett kottatár · {rootFolders.length} mappa ·{" "}
                 {rootFolders.reduce((sum, f) => sum + f.fileCount, 0) + files.length} fájl ·{" "}
                 {formatBytes(
@@ -198,13 +198,13 @@ export default function KottakPage() {
             placeholder="Keresés a mappában…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-4 py-2.5 text-base text-neutral-100 placeholder:text-neutral-500 outline-none focus:border-primary"
+            className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-4 py-2.5 text-base text-neutral-100 placeholder:text-ink-muted outline-none focus:border-primary"
           />
         </div>
 
         {loading && (
           <div className="flex items-center justify-center py-16">
-            <p className="text-sm text-neutral-500">Betöltés…</p>
+            <p className="text-sm text-ink-muted">Betöltés…</p>
           </div>
         )}
 
@@ -230,11 +230,11 @@ export default function KottakPage() {
                       <span className="block truncate text-sm font-medium text-neutral-100">
                         {folder.name}
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-neutral-500">
+                      <span className="mt-0.5 block text-[11px] text-ink-muted">
                         {folder.fileCount} fájl · {formatBytes(folder.totalSize)}
                       </span>
                     </span>
-                    <ChevronRight className="size-4 shrink-0 text-neutral-600 transition-colors group-hover:text-primary/70" />
+                    <ChevronRight className="size-4 shrink-0 text-ink-faint transition-colors group-hover:text-primary/70" />
                   </button>
                 ))}
               </div>
@@ -254,7 +254,7 @@ export default function KottakPage() {
                       <p className="break-words text-sm leading-snug text-neutral-100">
                         {file.name}
                       </p>
-                      <p className="text-[11px] text-neutral-500">
+                      <p className="text-[11px] text-ink-muted">
                         {formatBytes(file.size)}
                         {file.ext ? ` · ${file.ext}` : ""}
                       </p>
@@ -274,7 +274,7 @@ export default function KottakPage() {
             )}
 
             {folders.length === 0 && files.length === 0 && (
-              <p className="py-10 text-center text-sm text-neutral-600">
+              <p className="py-10 text-center text-sm text-ink-faint">
                 {needle ? "Nincs találat." : "Ez a mappa üres."}
               </p>
             )}

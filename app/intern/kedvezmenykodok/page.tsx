@@ -25,7 +25,7 @@ export default async function KedvezmenykodokPage() {
         <div className="mb-2">
           <a
             href="/intern/koncertek"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-500 transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-primary"
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />

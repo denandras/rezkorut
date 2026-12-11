@@ -66,7 +66,7 @@ export default function InternAuthCallbackPage() {
         {state !== "working" && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-neutral-200">{message}</p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-ink-muted">
               {state === "denied"
                 ? "Ha ez tévedés, szólj Dénesnek, hogy vegyen fel az engedélyezett címek közé."
                 : "Próbáld újra, vagy lépj be a közös jelszóval."}

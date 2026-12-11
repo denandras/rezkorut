@@ -74,7 +74,7 @@ export default function TaskForm({ task, onSubmit, onClose }: TaskFormProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Mit kell csinálni?"
-              className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary"
+              className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary"
             />
           </div>
 
@@ -86,7 +86,7 @@ export default function TaskForm({ task, onSubmit, onClose }: TaskFormProps) {
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               placeholder="Részletek…"
-              className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary resize-none"
+              className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-sm text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary resize-none"
             />
           </div>
 
@@ -166,7 +166,7 @@ export default function TaskForm({ task, onSubmit, onClose }: TaskFormProps) {
                 value={assignee}
                 onChange={(e) => setAssignee(e.target.value)}
                 placeholder="Név"
-                className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary"
+                className="w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary"
               />
             </div>
             <div className="flex-1 min-w-0">

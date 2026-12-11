@@ -29,7 +29,7 @@ export default function FeltetelekPage() {
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 px-6 pb-24 pt-8 md:px-8">
         <div className="w-full">
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-muted">
             Tervezet – jogi ellenőrzés alatt.
           </p>
 

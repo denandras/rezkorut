@@ -376,10 +376,10 @@ export default function HomePageClient({
               rezkorut@gmail.com
             </a>
           </div>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-ink-muted">
             Réz körút © {new Date().getFullYear()} • Rézfúvós szeptett portfólió • Budapest, Magyarország
           </p>
-          <p className="mt-1 text-right text-xs text-neutral-500">
+          <p className="mt-1 text-right text-xs text-ink-muted">
             Trumpet 3D: Aedrian1 (CC BY 4.0)
           </p>
         </footer>

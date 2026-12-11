@@ -141,7 +141,7 @@ export default function TerezKorutPage() {
           </div>
 
           {/* Credits */}
-          <p className="mt-8 text-center text-xs text-neutral-500">
+          <p className="mt-8 text-center text-xs text-ink-muted">
             A hangfelvételt Kincses Péter, Gorszki Dániel, Dénes András készítették.
           </p>
         </div>

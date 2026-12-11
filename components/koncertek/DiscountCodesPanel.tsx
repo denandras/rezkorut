@@ -22,7 +22,7 @@ import { formatHuf, formatTimestampHu, type ApiDiscountCode } from "./types";
  */
 
 const inputClass =
-  "w-full min-w-0 rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary";
+  "w-full min-w-0 rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary";
 const labelClass = "block text-xs text-neutral-400 mb-1";
 
 type Scope = "this" | "all";
@@ -213,7 +213,7 @@ export default function DiscountCodesPanel({
                 placeholder="TELJES20"
                 className={inputClass}
               />
-              <p className="mt-1 text-[10px] text-neutral-500">
+              <p className="mt-1 text-[10px] text-ink-muted">
                 A vásárló ezt írja be — 3–24 karakter, nagybetű, szám, kötőjel.
               </p>
             </div>
@@ -393,7 +393,7 @@ export default function DiscountCodesPanel({
                       {" · "}
                       {entry.concert_id === null ? "Minden koncertre" : entry.concert_title ?? entry.concert_id}
                     </p>
-                    <p className="mt-0.5 text-xs text-neutral-500">
+                    <p className="mt-0.5 text-xs text-ink-muted">
                       Beváltva: {entry.times_redeemed}
                       {entry.max_redemptions !== null ? ` / ${entry.max_redemptions}` : " (korlátlan)"}
                       {entry.expires_at
@@ -438,7 +438,7 @@ export default function DiscountCodesPanel({
         </p>
       )}
 
-      <p className="mt-3 text-xs text-neutral-500">
+      <p className="mt-3 text-xs text-ink-muted">
         A kód létrehozása után nem módosítható; kapcsolja ki és hozzon létre újat.
       </p>
     </section>

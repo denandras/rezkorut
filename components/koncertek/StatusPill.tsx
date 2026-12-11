@@ -13,7 +13,7 @@ const PILL_CLASS: Record<PillState, string> = {
   none: "border-neutral-border/80 bg-neutral-dark/70 text-neutral-400",
   on_sale: "border-[#86e3a0]/40 bg-[#86e3a0]/10 text-[#86e3a0]",
   sold_out: "border-[#e6be5f]/40 bg-[#e6be5f]/10 text-[#e6be5f]",
-  closed: "border-neutral-border/60 bg-neutral-dark/40 text-neutral-500",
+  closed: "border-neutral-border/60 bg-neutral-dark/40 text-ink-muted",
 };
 
 const PILL_LABEL: Record<PillState, string> = {

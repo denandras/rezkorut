@@ -120,7 +120,7 @@ export default function TacitoTile({
             Utolsó hiba ({lastError.ticket_code}): {lastError.message}
           </p>
         )}
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2 text-xs text-ink-muted">
           A számlázást a cron automatikusan újrapróbálja, kézi újrapróbálás nem szükséges.
         </p>
       </div>
@@ -192,7 +192,7 @@ export default function TacitoTile({
       </div>
 
       {status && !status.ok && (
-        <p className="mt-2 break-words text-xs text-neutral-500">{status.error}</p>
+        <p className="mt-2 break-words text-xs text-ink-muted">{status.error}</p>
       )}
       {status?.ok && !healthy && (
         <p className="mt-2 break-words text-xs text-[#e6be5f]">{attentionLine(status)}</p>

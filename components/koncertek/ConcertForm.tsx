@@ -16,7 +16,7 @@ import { huDateToIso, type ApiConcert } from "./types";
  */
 
 const inputClass =
-  "w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2.5 text-base text-neutral-100 placeholder:text-neutral-600 outline-none focus:border-primary";
+  "w-full rounded-lg border border-neutral-border bg-neutral-dark px-3 py-2.5 text-base text-neutral-100 placeholder:text-ink-faint outline-none focus:border-primary";
 const labelClass = "block text-xs text-neutral-400 mb-1";
 
 type Props = {
