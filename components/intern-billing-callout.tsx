@@ -63,7 +63,7 @@ export default function InternBillingCallout() {
       </div>
       <p className="text-sm font-semibold text-neutral-100">Dénes András Szilveszter</p>
       <p className="mb-3 text-xs text-neutral-400">egyéni vállalkozó, AAM</p>
-      <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-xs">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs md:grid-cols-[auto_1fr_auto_1fr] md:gap-x-6">
         {FIELDS.map((field) => (
           <div key={field.label} className="contents">
             <dt className="text-ink-muted">{field.label}</dt>

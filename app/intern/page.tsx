@@ -99,15 +99,15 @@ export default async function InternPage() {
 
   return (
     <div className="min-h-screen bg-background-dark">
-      <main className="px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-16 md:flex md:min-h-screen md:items-center md:justify-center md:py-20">
-        <div className="mx-auto w-full max-w-md md:max-w-sm">
+      <main className="px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-16 md:flex md:min-h-screen md:items-center md:justify-center md:px-6 md:py-16">
+        <div className="mx-auto w-full max-w-md md:max-w-4xl">
           <InternTitle />
           {identity.email && (
-            <p className="mb-4 text-center text-xs text-ink-muted">
+            <p className="mb-4 text-left text-xs text-ink-muted">
               {identity.email} · {isAdmin ? "admin" : "tag"}
             </p>
           )}
-          <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {visibleLinks.map((link) => {
               const isInternal = link.href.startsWith("/");
               const Icon = link.icon;
@@ -116,7 +116,9 @@ export default async function InternPage() {
                   key={link.href}
                   href={link.href}
                   {...(isInternal ? {} : { target: "_blank", rel: "noreferrer" })}
-                  className="group flex items-center gap-4 rounded-xl border border-neutral-border bg-neutral-dark/60 px-4 py-4 transition-colors hover:border-primary/50 hover:bg-neutral-dark active:bg-neutral-dark"
+                  className={`group flex items-center gap-4 rounded-xl border border-neutral-border bg-neutral-dark/60 px-4 py-4 transition-colors hover:border-primary/50 hover:bg-neutral-dark active:bg-neutral-dark ${
+                    link.adminOnly ? "md:col-span-2" : ""
+                  }`}
                 >
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary transition-colors group-hover:border-primary/50 group-hover:bg-primary/15">
                     <Icon className="size-5" />
