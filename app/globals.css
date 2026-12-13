@@ -297,3 +297,33 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* ── Programme archive (/esemenyek): the arrival ──────────────────────────
+   One motion, and only one: each entry rises 10px and fades in as it reaches
+   the page, 55ms behind the one before it within a year run (--i is set by
+   components/programme-reveal, capped at 8) and never replaying.
+
+   The hiding is a single rule the page appends to <head> before the entries
+   paint — a rule, not a class on <html>, because a pre-hydration class is a
+   hydration mismatch — and it is scoped to `:not([data-in])`, so it can only
+   ever hold back a row that has not arrived yet. The animation fills
+   `backwards`, not `both`: during a row's 55ms delay it is invisible, and the
+   moment the animation ends the element returns to its own `opacity: 1`. A
+   row's final visibility therefore never depends on an animation running. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-programme-row][data-in] {
+    animation: programme-arrive 480ms cubic-bezier(0.22, 0.9, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+}
+
+@keyframes programme-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

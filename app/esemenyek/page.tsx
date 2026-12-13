@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import BottomNav from "@/components/bottom-nav";
-import ConcertCard from "@/components/concert-card";
-import { getUpcomingConcerts, getArchivedConcerts } from "@/lib/upcoming-concerts";
+import ProgrammeEntry from "@/components/programme-entry";
+import ProgrammeReveal from "@/components/programme-reveal";
+import { getUpcomingConcerts, getArchivedConcerts, type Concert } from "@/lib/upcoming-concerts";
+import { groupByYear, programmeTotals, yearSpan } from "@/lib/programme";
 import { withTicketUrls } from "@/lib/tickets-public";
 
 export const metadata: Metadata = {
@@ -25,75 +27,110 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/**
+ * The arm script runs before the entries paint: it appends the one rule that
+ * hides an entry until it arrives, then hands over to
+ * components/programme-reveal. It writes a <style> rather than a class on
+ * <html> deliberately — a class added before hydration is a hydration
+ * mismatch, a rule is not. Under reduced motion nothing is hidden at all, and
+ * if the reveal never reports in (script blocked, React failed) the failsafe
+ * takes the rule straight back out.
+ */
+const ARM_REVEAL = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var s=document.createElement('style');s.id='programme-arm';s.textContent='[data-programme-row]:not([data-in]){opacity:0}';document.head.appendChild(s);setTimeout(function(){if(!document.querySelector('[data-programme-list][data-live]')){var a=document.getElementById('programme-arm');if(a)a.remove()}},2500)}}catch(e){}`;
+
+const RUNNING_HEAD_ITEM = "text-[11px] tracking-[0.14em] uppercase";
+
+/** The running head counts the record; it is derived, never typed by hand. */
+function RunningHead({ concerts }: { concerts: Concert[] }) {
+  const totals = programmeTotals(concerts);
+  const span = yearSpan(concerts);
+  return (
+    <p className={`flex justify-between gap-3 border-b border-neutral-border pb-2.5 text-ink-muted ${RUNNING_HEAD_ITEM}`}>
+      <span>Réz körút</span>
+      <span>{span ? `Műsor ${span}` : "Műsor"}</span>
+      <span className="hidden text-right sm:block">
+        {totals.concerts} hangverseny · {totals.works} mű
+      </span>
+    </p>
+  );
+}
+
+/** Section heading — a chapter label, not a poster. The year marks are the display type. */
+function SectionLabel({ children, id }: { children: React.ReactNode; id: string }) {
+  return (
+    <h2 id={id} className="mt-8 text-[11px] tracking-[0.22em] text-primary uppercase">
+      {children}
+    </h2>
+  );
+}
+
+function Runs({ concerts, upcoming = false }: { concerts: Concert[]; upcoming?: boolean }) {
+  const runs = groupByYear(concerts);
+  let emitted = 0;
+  return (
+    <>
+      {runs.map((run) =>
+        run.concerts.map((concert, index) => {
+          const element = (
+            <ProgrammeEntry
+              key={`${concert.date}-${concert.title}`}
+              concert={concert}
+              first={emitted === 0}
+              yearStart={index === 0}
+              upcoming={upcoming}
+            />
+          );
+          emitted += 1;
+          return element;
+        }),
+      )}
+    </>
+  );
+}
+
 export default async function EsemenyekPage() {
   const [upcomingConcerts, archivedConcerts] = await Promise.all([
     getUpcomingConcerts(),
     getArchivedConcerts(),
   ]);
-  // null = fetch error → hide section; [] = fetched but empty → hide section
+  // null = fetch error → hide section; [] = fetched but empty → hide section.
   // Ticket CTA: the on-sale annotation decides per concert (fail-closed in the lib).
   const displayedUpcoming =
     upcomingConcerts && upcomingConcerts.length > 0
       ? await withTicketUrls(upcomingConcerts)
       : null;
   const displayedArchived = archivedConcerts && archivedConcerts.length > 0 ? archivedConcerts : null;
+  const all = [...(displayedUpcoming ?? []), ...(displayedArchived ?? [])];
+
   return (
     <div className="flex min-h-screen flex-col bg-background-dark text-neutral-100">
+      <script dangerouslySetInnerHTML={{ __html: ARM_REVEAL }} />
+
       <header className="sticky top-0 z-50 border-b border-neutral-border bg-background-dark/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-center px-6 md:px-8">
           <h1 className="font-display text-lg font-bold tracking-tight uppercase">Események</h1>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 pb-24">
-        <div className="w-full px-6 py-8 md:px-8">
-          <section className="pt-8">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <h2 className="font-display text-3xl leading-[0.9] font-bold tracking-tight text-white uppercase">
-                Koncertjeink
-              </h2>
-            </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+        <div className="w-full px-6 pt-6 md:px-8 md:pt-8">
+          {all.length > 0 ? <RunningHead concerts={all} /> : null}
 
-            {displayedUpcoming && (
-              <div className="relative grid gap-6 py-2 md:grid-cols-12 md:gap-8">
-                <h3 className="pointer-events-none absolute top-2 right-1 z-0 hidden max-w-[92%] text-right font-display text-6xl leading-[0.85] font-bold tracking-tight text-white/60 uppercase md:block lg:text-7xl">
-                  Közelgő
-                </h3>
-                <div className="md:order-2 md:col-span-4 md:text-right">
-                  <h3 className="font-display text-4xl leading-[0.88] font-bold tracking-tight text-white uppercase md:hidden">
-                    Közelgő
-                  </h3>
-                </div>
-                <div className="relative md:order-1 md:col-span-8">
-                  <div className="relative z-10 space-y-3 md:pt-10">
-                    {displayedUpcoming.map((concert) => (
-                      <ConcertCard key={`${concert.date}-${concert.title}`} concert={concert} showCalendar />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
+          {displayedUpcoming && (
+            <section aria-labelledby="upcoming">
+              <SectionLabel id="upcoming">Közelgő</SectionLabel>
+              <ProgrammeReveal>
+                <Runs concerts={displayedUpcoming} upcoming />
+              </ProgrammeReveal>
+            </section>
+          )}
 
           {displayedArchived && (
-            <section className="mt-6 border-t border-neutral-border/80">
-              <div className="relative grid gap-6 py-10 md:grid-cols-12 md:gap-8">
-                <h3 className="pointer-events-none absolute top-11 left-1 z-0 hidden max-w-[92%] font-display text-6xl leading-[0.85] font-bold tracking-tight text-white/60 uppercase md:block lg:text-7xl">
-                  Archív
-                </h3>
-                <div className="md:col-span-4">
-                  <h3 className="font-display text-4xl leading-[0.88] font-bold tracking-tight text-white uppercase md:hidden">
-                    Archív
-                  </h3>
-                </div>
-                <div className="relative md:col-span-8">
-                  <div className="relative z-10 space-y-3 md:pt-10">
-                    {displayedArchived.map((concert) => (
-                      <ConcertCard key={`${concert.date}-${concert.title}`} concert={concert} />
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <section aria-labelledby="archive">
+              <SectionLabel id="archive">Archív</SectionLabel>
+              <ProgrammeReveal>
+                <Runs concerts={displayedArchived} />
+              </ProgrammeReveal>
             </section>
           )}
         </div>

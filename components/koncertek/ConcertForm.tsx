@@ -287,7 +287,7 @@ export default function ConcertForm({ concert, onSaved, onDeleted, onClose }: Pr
       <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_minmax(140px,240px)]">
         <div>
           <label className={labelClass} htmlFor="concert-href">
-            Jegyinfo link (nem kötelező)
+            Jegyvásárlás link (nem kötelező)
           </label>
           <input
             id="concert-href"
@@ -304,7 +304,7 @@ export default function ConcertForm({ concert, onSaved, onDeleted, onClose }: Pr
         </div>
         <div>
           <label className={labelClass} htmlFor="concert-href-label">
-            Link felirata
+            Gomb felirata
           </label>
           <input
             id="concert-href-label"
@@ -315,11 +315,20 @@ export default function ConcertForm({ concert, onSaved, onDeleted, onClose }: Pr
               clearError();
             }}
             maxLength={60}
-            placeholder="Jegyinfo"
+            placeholder="Jegyvásárlás"
             className={inputClass}
           />
         </div>
       </div>
+      {/* Says what the two fields do, because the consequence is on the public
+          page: filling the link makes a ticket button appear on /esemenyek even
+          when no ticket is sold through this site. */}
+      <p className="mt-2 text-xs text-ink-muted">
+        Ha ki van töltve, a koncertnél „Jegyvásárlás” gomb jelenik meg az
+        eseménynaptárban, ami erre a linkre visz — külső jegyértékesítésnél is
+        elég, saját jegyrendszer nem kell hozzá. Felirat nélkül a gomb szövege
+        „Jegyvásárlás”.
+      </p>
 
       {errors && errors.length > 0 && (
         <div
