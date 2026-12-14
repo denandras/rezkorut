@@ -375,6 +375,12 @@ export default function HomePageClient({
             >
               rezkorut@gmail.com
             </a>
+            <a
+              href="/jegyek/feltetelek"
+              className="text-sm text-neutral-400 transition-colors hover:text-primary"
+            >
+              Adatkezelés
+            </a>
           </div>
           <p className="text-xs text-ink-muted">
             Réz körút © {new Date().getFullYear()} • Rézfúvós szeptett portfólió • Budapest, Magyarország
