@@ -45,9 +45,15 @@ function RunningHead({ concerts }: { concerts: Concert[] }) {
   const totals = programmeTotals(concerts);
   const span = yearSpan(concerts);
   return (
-    <p className={`flex justify-between gap-3 border-b border-neutral-border pb-2.5 text-ink-muted ${RUNNING_HEAD_ITEM}`}>
-      <span>Réz körút</span>
-      <span>{span ? `Műsor ${span}` : "Műsor"}</span>
+    // Three equal outer tracks, an auto middle one: the centre label sits on the
+    // page's centre line whatever the two side labels are long. (space-between
+    // only centres when both ends happen to be the same width, which they never
+    // are.) On a phone the third item is gone, so the grid is two tracks.
+    <p
+      className={`grid grid-cols-[1fr_auto] items-baseline gap-x-3 border-b border-neutral-border pb-2.5 text-ink-muted sm:grid-cols-[1fr_auto_1fr] ${RUNNING_HEAD_ITEM}`}
+    >
+      <span className="text-left">Réz körút</span>
+      <span className="text-center">{span ? `Események ${span}` : "Események"}</span>
       <span className="hidden text-right sm:block">{totals.concerts} hangverseny</span>
     </p>
   );
