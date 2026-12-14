@@ -44,6 +44,24 @@ export default function ProgrammeReveal({ children }: { children: React.ReactNod
     const reveal = (row: HTMLElement) => {
       row.setAttribute("data-in", "1");
       pending -= 1;
+      // The arrival is a CSS animation; an animation that never advances (a
+      // background tab, a throttled compositor, a headless browser) would hold
+      // the row at its `from` keyframe — opacity 0 — for as long as it is
+      // stalled. This is the guarantee that cannot happen: a moment after the
+      // animation should have ended, any still-running animation on the row is
+      // finished outright. Finished, `backwards` fill stops applying and the
+      // row sits at its own opacity: 1.
+      const stagger = Number(row.style.getPropertyValue("--i")) * 55;
+      window.setTimeout(() => {
+        for (const animation of row.getAnimations?.() ?? []) {
+          try {
+            animation.finish();
+          } catch {
+            // A zero playback rate cannot be finished; the row is already at
+            // its own styles in that case, so there is nothing to force.
+          }
+        }
+      }, stagger + 480 + 200);
     };
 
     // A row arrives when its top edge has crossed the last 6% of the viewport.
