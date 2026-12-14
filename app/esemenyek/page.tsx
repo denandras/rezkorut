@@ -48,9 +48,7 @@ function RunningHead({ concerts }: { concerts: Concert[] }) {
     <p className={`flex justify-between gap-3 border-b border-neutral-border pb-2.5 text-ink-muted ${RUNNING_HEAD_ITEM}`}>
       <span>Réz körút</span>
       <span>{span ? `Műsor ${span}` : "Műsor"}</span>
-      <span className="hidden text-right sm:block">
-        {totals.concerts} hangverseny · {totals.works} mű
-      </span>
+      <span className="hidden text-right sm:block">{totals.concerts} hangverseny</span>
     </p>
   );
 }

@@ -86,17 +86,11 @@ if (years.length === 0) {
 // d) the running head counts the entries and the works it renders
 // React separates adjacent text nodes with <!-- --> comments, so the counts and
 // their labels are only adjacent once those are stripped.
-const head = html.replace(/<!--[\s\S]*?-->/g, "").match(/(\d+) hangverseny · (\d+) mű/);
+const head = html.replace(/<!--[\s\S]*?-->/g, "").match(/(\d+) hangverseny/);
 if (!head) {
-  failures.push("d) running head is missing its derived counts");
-} else {
-  const totalWorks = articles.reduce((sum, article) => sum + worksOf(article).length, 0);
-  if (Number(head[1]) !== articles.length) {
-    failures.push(`d) running head says ${head[1]} hangverseny, page renders ${articles.length}`);
-  }
-  if (Number(head[2]) !== totalWorks) {
-    failures.push(`d) running head says ${head[2]} mű, page renders ${totalWorks}`);
-  }
+  failures.push("d) running head is missing its derived concert count");
+} else if (Number(head[1]) !== articles.length) {
+  failures.push(`d) running head says ${head[1]} hangverseny, page renders ${articles.length}`);
 }
 
 if (failures.length > 0) {
