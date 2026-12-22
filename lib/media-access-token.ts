@@ -38,27 +38,37 @@ function isValidPayload(input: unknown): input is MediaAccessPayload {
 const SIGNED_VERSION = "v1";
 
 /**
- * Deterministic signed token: `v1.<base64url(payload JSON)>.<HMAC-SHA256>`.
+ * Deterministic AES-256-GCM token: `iv.ciphertext.tag`, where the 12-byte IV
+ * is derived from the plaintext with HMAC-SHA256 instead of drawn at random.
  *
  * It MUST be a pure function of the payload. Vercel caches /api/media/thumb
- * and /api/media/file by full URL, so the old random-IV AES-GCM token gave
- * every page render fresh URLs and every tile was a cache MISS: 56 cold sharp
- * resizes per visitor, 1–5 s each. Same payload → same URL for the whole
- * token window, every visitor shares the edge cache.
- *
- * Payload keys are written in a fixed order so the JSON is byte-stable. The
- * payload is readable by design — it is a bearer capability for public
- * gallery images, not a secret; the HMAC is what stops tampering.
+ * and /api/media/file by full URL, so the old random-IV token gave every page
+ * render fresh URLs and every tile was a cache MISS: 56 cold sharp resizes per
+ * visitor, 1–5 s each. Same payload → same IV → same token → every visitor for
+ * the whole token window shares one edge-cached URL. The ciphertext stays
+ * opaque (unlike the signed v1 interim format, which is still accepted).
  */
 export function createMediaAccessToken(payload: MediaAccessPayload, secret: string) {
-  const body = Buffer.from(
-    JSON.stringify({ key: payload.key, name: payload.name, exp: payload.exp }),
-    "utf8",
-  ).toString("base64url");
-  const signature = createHmac("sha256", deriveSigningKey(secret))
-    .update(`${SIGNED_VERSION}.${body}`)
-    .digest("base64url");
-  return `${SIGNED_VERSION}.${body}.${signature}`;
+  const plaintext = JSON.stringify({
+    key: payload.key,
+    name: payload.name,
+    exp: payload.exp,
+  });
+  const byteLength = Buffer.byteLength(plaintext, "utf8");
+  const lengthPrefix = Buffer.alloc(4);
+  lengthPrefix.writeUInt32BE(byteLength, 0);
+  // Unique per plaintext, unpredictable without the key, and stable for it.
+  const iv = createHmac("sha256", deriveSigningKey(secret))
+    .update(lengthPrefix)
+    .update(plaintext, "utf8")
+    .digest()
+    .subarray(0, 12);
+
+  const cipher = createCipheriv("aes-256-gcm", deriveAesKey(secret), iv);
+  const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+
+  return `${iv.toString("base64url")}.${encrypted.toString("base64url")}.${tag.toString("base64url")}`;
 }
 
 function verifySignedToken(token: string, secret: string): MediaAccessPayload | null {
