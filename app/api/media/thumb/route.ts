@@ -102,8 +102,12 @@ export async function GET(request: Request) {
       headers: {
         "Content-Type": "image/webp",
         "Content-Length": String(thumb.byteLength),
-        "Cache-Control":
-          "public, max-age=86400, s-maxage=691200, stale-while-revalidate=86400",
+        // The token pins key + expiry, so a URL's bytes never change: the
+        // browser and the CDN can hold it for good. Tokens are minted per
+        // 30-day window, so a rotated URL is a fresh key anyway.
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "CDN-Cache-Control":
+          "public, s-maxage=2678400, stale-while-revalidate=86400",
         "Content-Disposition": "inline",
         "X-Content-Type-Options": "nosniff",
       },

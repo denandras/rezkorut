@@ -56,9 +56,11 @@ type ManifestEntry = { w?: number; h?: number; taken?: string };
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "avif"]);
 /** Token/URL must be stable for days, not hours: Vercel caches file+thumb
  *  responses by FULL URL, so a drifting exp invalidates origin each load.
- *  Pin to a fixed 7-day epoch window identical to the intern kepek routes. */
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-const mediaTokenExpiry = () => (Math.floor(Date.now() / WEEK_MS) + 2) * WEEK_MS;
+ *  Pinned to a fixed 30-day epoch window — the token itself is deterministic
+ *  (see lib/media-access-token.ts), so every visitor for the whole window
+ *  requests the exact same URLs and hits the edge cache. */
+const TOKEN_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const mediaTokenExpiry = () => (Math.floor(Date.now() / TOKEN_WINDOW_MS) + 2) * TOKEN_WINDOW_MS;
 
 function isImageKey(key: string) {
   const ext = key.split(".").pop()?.toLowerCase();
