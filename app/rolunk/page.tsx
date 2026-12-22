@@ -52,6 +52,7 @@ export default function RolunkPage() {
                     width={192}
                     height={192}
                     className="h-[190px] w-[190px] rounded-full object-cover shadow-2xl"
+                    draggable={false}
                     priority
                   />
                 </div>
