@@ -1,6 +1,6 @@
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import sharp from "sharp";
-import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
+import { getMediaTokenSecret, getInternS4Config } from "@/lib/s4-config";
 import { verifyMediaAccessToken } from "@/lib/media-access-token";
 import { IMAGE_EXTENSIONS, KEPEK_ROOT, fileExtension } from "@/lib/kepek";
 
@@ -10,7 +10,7 @@ const MIN_WIDTH = 200;
 const MAX_WIDTH = 2400;
 
 export async function GET(request: Request) {
-  const cfg = getS4Config();
+  const cfg = getInternS4Config();
   const tokenSecret = getMediaTokenSecret();
 
   if (!cfg || !tokenSecret) {

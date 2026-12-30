@@ -75,6 +75,41 @@ export function getS4Config(): S4Config | null {
   };
 }
 
+/**
+ * Config for the INTERN pages (kottak, kepek, rec-me) — these stay on the
+ * home MinIO (tb1) while the public media page / upcoming concerts move to
+ * Cloudflare R2. When `INTERN_S4_ENDPOINT` is unset (local dev, and any env
+ * that has not been split yet) it falls back to `getS4Config()` so behaviour
+ * is unchanged.
+ */
+export function getInternS4Config(): S4Config | null {
+  const endpoint = fromRepoEnv("INTERN_S4_ENDPOINT");
+  if (!endpoint) {
+    return getS4Config();
+  }
+
+  const accessKeyId = fromRepoEnv("INTERN_S4_ACCESS_KEY_ID");
+  const secretAccessKey = fromRepoEnv("INTERN_S4_SECRET_ACCESS_KEY");
+  const region = fromRepoEnv("INTERN_S4_REGION") ?? "us-east-1";
+  const bucket = fromRepoEnv("INTERN_S4_BUCKET") ?? "tb1";
+  // The intern routes scope keys with their own root constants; `prefix`
+  // only mirrors the main config so the shape stays identical.
+  const prefix = fromRepoEnv("INTERN_S4_PREFIX") ?? fromRepoEnv("S4_PREFIX") ?? "";
+
+  if (!accessKeyId || !secretAccessKey) {
+    return null;
+  }
+
+  return {
+    endpoint,
+    accessKeyId,
+    secretAccessKey,
+    region,
+    prefix,
+    bucket,
+  };
+}
+
 export function getS4UpcomingPrefix(): string | null {
   const prefix = fromRepoEnv("S4_UPCOMING_PREFIX")?.trim();
   return prefix || null;

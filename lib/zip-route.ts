@@ -3,7 +3,7 @@ import {
   ListObjectsV2Command,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
+import { getMediaTokenSecret, getInternS4Config } from "@/lib/s4-config";
 import { verifyMediaAccessToken } from "@/lib/media-access-token";
 import { normalizeRelPath } from "@/lib/kepek";
 import { streamZip, type ZipEntry } from "@/lib/zip";
@@ -33,7 +33,7 @@ export async function folderZipHandler(
   rootPrefix: string,
   rootLabel: string,
 ): Promise<Response> {
-  const cfg = getS4Config();
+  const cfg = getInternS4Config();
   const tokenSecret = getMediaTokenSecret();
 
   if (!cfg || !tokenSecret) {

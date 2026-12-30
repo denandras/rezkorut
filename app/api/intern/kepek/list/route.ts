@@ -1,5 +1,5 @@
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
+import { getMediaTokenSecret, getInternS4Config } from "@/lib/s4-config";
 import { createMediaAccessToken } from "@/lib/media-access-token";
 import { requireInternSession } from "@/lib/intern-api-auth";
 import {
@@ -35,7 +35,7 @@ function dayScopedExpiry(): number {
   return (Math.floor(Date.now() / WEEK_MS) + 2) * WEEK_MS;
 }
 
-function makeClient(cfg: NonNullable<ReturnType<typeof getS4Config>>) {
+function makeClient(cfg: NonNullable<ReturnType<typeof getInternS4Config>>) {
   return new S3Client({
     endpoint: cfg.endpoint,
     region: cfg.region,
@@ -136,7 +136,7 @@ export async function GET(request: Request) {
   const denied = requireInternSession(request);
   if (denied) return denied;
 
-  const cfg = getS4Config();
+  const cfg = getInternS4Config();
   const tokenSecret = getMediaTokenSecret();
 
   if (!cfg || !tokenSecret) {

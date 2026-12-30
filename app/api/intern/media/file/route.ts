@@ -1,5 +1,5 @@
 import { GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
+import { getMediaTokenSecret, getInternS4Config } from "@/lib/s4-config";
 import { verifyMediaAccessToken } from "@/lib/media-access-token";
 
 const RATE_WINDOW_MS = 60_000;
@@ -61,7 +61,7 @@ function enforceRateLimit(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const cfg = getS4Config();
+  const cfg = getInternS4Config();
   const tokenSecret = getMediaTokenSecret();
 
   if (!cfg || !tokenSecret) {
@@ -81,7 +81,7 @@ export async function GET(request: Request) {
 
 async function serveMedia(
   request: Request,
-  cfg: ReturnType<typeof getS4Config> & object,
+  cfg: ReturnType<typeof getInternS4Config> & object,
   tokenSecret: string,
 ) {
   const { searchParams } = new URL(request.url);
