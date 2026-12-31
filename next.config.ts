@@ -1,5 +1,17 @@
 import type { NextConfig } from "next";
 
+// The photo gallery now loads its WebP variants straight from the R2 bucket
+// (presigned URLs), so the bucket origin has to be allowed in img-src.
+// Built from S4_ENDPOINT at build time; falls back to the production R2 host.
+const mediaOrigin = (() => {
+  const raw = (process.env.S4_ENDPOINT ?? "").trim();
+  try {
+    return raw ? new URL(raw).origin : "https://eb90e9b428f82c02f0a3699ac1e1d7a7.r2.cloudflarestorage.com";
+  } catch {
+    return "https://eb90e9b428f82c02f0a3699ac1e1d7a7.r2.cloudflarestorage.com";
+  }
+})();
+
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -12,7 +24,7 @@ const securityHeaders = [
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-eval needed by Next.js dev/turbopack
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: blob:",
+      `img-src 'self' data: blob: ${mediaOrigin}`,
       "media-src 'self' blob:",
       "frame-src https://www.youtube.com https://youtube.com",
       "connect-src 'self' https://kgfdriljjrpzywqotuuc.supabase.co wss://kgfdriljjrpzywqotuuc.supabase.co",
