@@ -4,6 +4,7 @@ import MediaGallery from "@/components/media-gallery";
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getMediaTokenSecret, getS4Config } from "@/lib/s4-config";
 import { createMediaAccessToken } from "@/lib/media-access-token";
+import { isR2, presignMediaKey, variantsPrefixFor } from "@/lib/media-public-url";
 
 export const metadata: Metadata = {
   title: "Média – Réz körút",
@@ -170,7 +171,10 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
   const digits = Math.max(3, String(entries.length).length);
   const ENSEMBLE = "Réz körút";
 
-  return entries.map((entry, index) => {
+  const variantsPrefix = variantsPrefixFor(cfg.prefix);
+
+  return Promise.all(
+    entries.map(async (entry, index) => {
     const ext = (entry.key.split(".").pop() ?? "jpg").toLowerCase();
     const ordinal = String(index + 1).padStart(digits, "0");
     const credit = photographerFromKey(entry.key);
@@ -182,10 +186,15 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
     );
     const encodedToken = encodeURIComponent(accessToken);
     const info = manifest[entry.key];
-    // Views and tiles come from the thumb route (WebP, resized); only the
-    // download link points at the original file. Tokens are shared, so both
-    // routes verify the same payload.
-    const thumb = (w: number) => `/api/media/thumb?token=${encodedToken}&w=${w}`;
+    // Views and tiles: on R2 the browser fetches the pre-built WebP variants
+    // straight from the bucket (no Vercel bytes); otherwise the thumb route
+    // keeps serving them. The download link always uses the original file.
+    const sourceStem = (entry.key.split("/").pop() ?? "").replace(/\.[^.]+$/, "");
+    const presigned = new Map<number, string | null>();
+    for (const w of [480, 800, 1600]) {
+      presigned.set(w, isR2() ? await presignMediaKey(`${variantsPrefix}${sourceStem}-${w}.webp`) : null);
+    }
+    const thumb = (w: number) => presigned.get(w) ?? `/api/media/thumb?token=${encodedToken}&w=${w}`;
     return {
       id: `${index}`,
       viewUrl: thumb(1600),
@@ -199,7 +208,8 @@ async function getS3MediaItems(): Promise<MediaItem[]> {
       lastModified: entry.lastModified ? new Date(entry.lastModified).toISOString() : undefined,
       credit,
     };
-  });
+    }),
+  );
 }
 
 export default async function MediaPage() {
