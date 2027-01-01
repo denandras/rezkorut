@@ -226,11 +226,30 @@ export default function FeltetelekPage() {
               Supabase (adatbázis) — Egyesült Államok
             </li>
             <li className={listItem}>Vercel (tárhely) — Egyesült Államok</li>
+            <li className={listItem}>
+              Cloudflare, Inc. (weboldal-látogatottság mérése) — Egyesült Államok
+            </li>
           </ul>
           <p className={bodyText}>
             Az adatokhoz kizárólag a szervező és a fent felsorolt
             adatfeldolgozók férnek hozzá. A beléptetésnél kép- vagy biometrikus
             adat nem készül, a QR-kód leolvasása nem rögzít ilyen adatot.
+          </p>
+
+          <h3 className={sectionHeading}>A weboldal látogatottságának mérése</h3>
+          <p className={bodyText}>
+            A rezkorut.hu látogatottságát a Cloudflare Web Analytics méri. A
+            mérés sütit és helyi tárolót nem használ, a látogató eszközén
+            semmit nem tárol, és nem készít személyes profilt: kizárólag
+            összesített oldalmegtekintéseket és betöltési adatokat számol.
+          </p>
+          <p className={bodyText}>
+            A mérés jogalapja az adatkezelő jogos érdeke a weboldal
+            olvasottságának megismeréséhez (GDPR 6. cikk (1) f)). Az
+            adatfeldolgozó a Cloudflare, Inc. (Egyesült Államok); a
+            statisztikák legfeljebb hat hónapig érhetők el a Cloudflare
+            felületén. Mivel a mérés semmit nem tárol a látogató eszközén, az
+            oldalon nem jelenik meg süti (cookie) hozzájáruló sáv.
           </p>
 
           <h3 className={sectionHeading}>Megőrzés</h3>

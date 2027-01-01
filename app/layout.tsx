@@ -57,6 +57,12 @@ export default function RootLayout({
         <link rel="prefetch" href="/rolunk" />
         <link rel="prefetch" href="/terez-korut" />
         <link rel="prefetch" href="/madmans-treasure" />
+        {/* Cloudflare Web Analytics — cookieless, aggregate only (see /jegyek/feltetelek) */}
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "8aa93dc0f11e40a58e941f46280bc0e5"}'
+        />
       </head>
       <body className={lexendDeca.variable}>
         <ProximityEffects />

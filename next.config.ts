@@ -21,13 +21,13 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-eval needed by Next.js dev/turbopack
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com", // unsafe-eval needed by Next.js dev/turbopack
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       `img-src 'self' data: blob: ${mediaOrigin}`,
       "media-src 'self' blob:",
       "frame-src https://www.youtube.com https://youtube.com",
-      "connect-src 'self' https://kgfdriljjrpzywqotuuc.supabase.co wss://kgfdriljjrpzywqotuuc.supabase.co",
+      "connect-src 'self' https://kgfdriljjrpzywqotuuc.supabase.co wss://kgfdriljjrpzywqotuuc.supabase.co https://cloudflareinsights.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
